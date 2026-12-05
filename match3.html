@@ -112,8 +112,12 @@
       color: #fff;
     }
 
+    #lovenseProtocol {
+      width: 92px;
+    }
+
     #lovenseHost {
-      width: 125px;
+      width: 160px;
     }
 
     #lovensePort {
@@ -135,6 +139,12 @@
     .status-text {
       color: #9be7c4;
       margin-left: auto;
+    }
+
+    .lovense-help {
+      width: 100%;
+      color: #aab;
+      line-height: 1.5;
     }
 
     .vib-log-box {
@@ -497,6 +507,13 @@
 
   <div class="lovense-panel">
     <label>
+      协议:
+      <select id="lovenseProtocol">
+        <option value="http">HTTP</option>
+        <option value="https">HTTPS</option>
+      </select>
+    </label>
+    <label>
       难度:
       <select id="difficultySelect">
         <option value="easy">轻松（快手 + 连击易 Lv.20）</option>
@@ -518,15 +535,16 @@
     </label>
     <label>
       地址:
-      <input type="text" id="lovenseHost" value="127.0.0.1" placeholder="IP 或域名" />
+      <input type="text" id="lovenseHost" placeholder="Remote Game Mode IP" />
     </label>
     <label>
       端口:
-      <input type="text" id="lovensePort" value="30010" placeholder="端口" />
+      <input type="text" id="lovensePort" placeholder="自动" />
     </label>
     <button type="button" class="mini-btn" onclick="testLovenseConnection()">测试连接</button>
     <button type="button" class="mini-btn" onclick="sendStopCommand()">停止</button>
     <span class="status-text" id="lovenseStatus">未连接</span>
+    <div class="lovense-help">GitHub Pages 上请选择 HTTPS，并填写 Lovense Remote Game Mode 显示的 IP（不要填 127.0.0.1）；HTTPS 会自动转换为 Lovense 安全域名。</div>
     <div class="vib-log-box show" id="vibLogBox"></div>
   </div>
 
@@ -631,10 +649,12 @@
     const difficultySelectEl = document.getElementById("difficultySelect");
     const fastWindowSelectEl = document.getElementById("fastWindowSelect");
     const lovenseEnabledEl = document.getElementById("lovenseEnabled");
+    const lovenseProtocolEl = document.getElementById("lovenseProtocol");
     const lovenseHostEl = document.getElementById("lovenseHost");
     const lovensePortEl = document.getElementById("lovensePort");
     const lovenseStatusEl = document.getElementById("lovenseStatus");
     const vibLogBoxEl = document.getElementById("vibLogBox");
+    lovenseProtocolEl.value = window.location.protocol === "https:" ? "https" : "http";
 
     let lastVibrateSentAt = 0;
     let connectedToys = [];
@@ -742,10 +762,20 @@
     }
 
     function getLovenseBaseUrl() {
-      const host = (lovenseHostEl.value || "127.0.0.1").trim();
-      const port = (lovensePortEl.value || "30010").trim();
-      const protocol = window.location.protocol === "https:" ? "https" : "http";
-      return `${protocol}://${host}:${port}/command`;
+      const protocol = lovenseProtocolEl.value;
+      const host = lovenseHostEl.value.trim();
+      const port = lovensePortEl.value.trim() || (protocol === "https" ? "30010" : "20010");
+      if (!host) {
+        throw new Error("请填写 Lovense Remote Game Mode 显示的 IP");
+      }
+      if (/[/?#]/.test(host)) {
+        throw new Error("地址请填写 IP 或域名，不要包含路径");
+      }
+
+      const endpointHost = protocol === "https" && /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)
+        ? `${host.replace(/\./g, "-")}.lovense.club`
+        : host;
+      return `${protocol}://${endpointHost}:${port}/command`;
     }
 
     function setLovenseStatus(text, isError = false) {
@@ -759,8 +789,7 @@
       const response = await fetch(url, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "X-platform": "Match3FruitGame"
+          "Content-Type": "application/json"
         },
         body: JSON.stringify(payload)
       });
@@ -784,7 +813,7 @@
         }
       } catch (err) {
         isLovenseConnected = false;
-        setLovenseStatus("未连接", true);
+        setLovenseStatus(`连接失败: ${err instanceof Error ? err.message : String(err)}`, true);
       }
     }
 
@@ -801,7 +830,7 @@
       } catch (err) {
         isLovenseConnected = false;
         appendVibrationLog(0, 0, 0, formatIntervalLabel());
-        setLovenseStatus("未连接", true);
+        setLovenseStatus(`停止失败: ${err instanceof Error ? err.message : String(err)}`, true);
       }
     }
 
@@ -862,7 +891,7 @@
       } catch (err) {
         isLovenseConnected = false;
         appendVibrationLog(intensity, timeSec, safeCombo, intervalLabel);
-        setLovenseStatus("未连接", true);
+        setLovenseStatus(`发送失败: ${err instanceof Error ? err.message : String(err)}`, true);
       }
     }
 
