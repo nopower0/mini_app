@@ -55,8 +55,19 @@
       outline: none;
     }
 
+    .lan-bar label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #d6deef;
+    }
+
+    .lan-bar select.protocol-select {
+      width: 92px;
+    }
+
     .lan-bar input.ip-input {
-      width: 126px;
+      width: 160px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
@@ -274,12 +285,21 @@
 <body>
   <div class="game-wrapper">
     <div class="lan-bar">
-      <select id="lanProtocol" title="传输协议">
-        <option value="http" selected>HTTP</option>
-        <option value="https">HTTPS (*.lovense.club)</option>
-      </select>
-      <input id="lanIp" class="ip-input" type="text" placeholder="Game Mode IP" value="192.168.1.100" />
-      <input id="lanPort" class="port-input" type="text" placeholder="端口" value="20010" />
+      <label>
+        协议:
+        <select id="lanProtocol" class="protocol-select" title="传输协议">
+          <option value="http" selected>HTTP</option>
+          <option value="https">HTTPS (*.lovense.club)</option>
+        </select>
+      </label>
+      <label>
+        地址:
+        <input id="lanIp" class="ip-input" type="text" placeholder="Remote Game Mode IP" />
+      </label>
+      <label>
+        端口:
+        <input id="lanPort" class="port-input" type="text" placeholder="端口" value="20010" />
+      </label>
       <button id="testLanBtn" class="mini-btn" type="button">测试发包</button>
       <span id="lanStatus" class="lan-status">未测试</span>
     </div>
