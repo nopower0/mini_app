@@ -45,15 +45,17 @@
     .subtitle { margin: 9px 0 0; color: var(--muted); font-size: 14px; }
 
     .connection {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: end;
-      gap: 10px;
       padding: 14px;
       border: 1px solid var(--line);
       border-radius: 16px;
       background: var(--panel);
     }
+    .connection summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 700; list-style: none; }
+    .connection summary::-webkit-details-marker { display: none; }
+    .connection summary::after { color: #a5b4fc; content: "+"; font-size: 19px; line-height: 1; }
+    .connection[open] summary::after { content: "−"; }
+    .summary-status { overflow: hidden; color: var(--muted); font-size: 11px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+    .connection-content { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 12px; }
 
     .field { display: grid; gap: 5px; }
     .field label, .toggle { color: #d3d9e6; font-size: 12px; }
@@ -140,7 +142,8 @@
     .tile.rest { background: rgba(255, 255, 255, 0.025); }
     .tile.boost { background: rgba(250, 204, 21, 0.09); }
     .tile.long { background: rgba(129, 140, 248, 0.1); }
-    .tile.jackpot { background: rgba(244, 114, 182, 0.11); }
+    .tile.card { border-color: rgba(129, 140, 248, 0.5); background: rgba(129, 140, 248, 0.1); }
+    .tile.mandatory { border-color: rgba(251, 146, 60, 0.6); background: rgba(251, 146, 60, 0.1); }
     .tile.finish { border-color: rgba(250, 204, 21, 0.6); background: rgba(250, 204, 21, 0.11); }
     .tile.current { border-color: #ffe08a; box-shadow: inset 0 0 0 1px #ffe08a, 0 0 16px rgba(255, 224, 138, 0.18); }
     .token { position: absolute; right: 4px; bottom: 3px; font-size: 14px; filter: drop-shadow(0 1px 3px #000); }
@@ -159,16 +162,29 @@
     }
     .die.rolling { animation: wobble 500ms ease-in-out; }
     @keyframes wobble { 25% { transform: rotate(-12deg) scale(1.07); } 75% { transform: rotate(12deg) scale(1.07); } }
-    .dice-stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 12px; }
+    .dice-stage { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px; margin-top: 12px; }
+    .dice-control { display: grid; min-width: 0; justify-items: center; align-content: start; }
     .dice-caption { color: var(--muted); font-size: 11px; text-align: center; }
-    .dice-arrow { color: #8490ff; font-size: 20px; }
+    .dice-control .button { width: 100%; min-width: 0; min-height: 42px; margin-top: 6px; padding: 0 4px; font-size: 12px; line-height: 1.2; }
+    .dice-control .effect-roll { border-color: rgba(165, 180, 252, 0.45); color: #dce2ff; }
+    .dice-arrow { align-self: start; margin-top: 20px; color: #8490ff; font-size: 20px; }
     .side-panel { display: flex; flex-direction: column; padding: 18px; }
-    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .hud { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .stat { padding: 11px; border: 1px solid var(--line); border-radius: 11px; background: rgba(0, 0, 0, 0.1); }
     .stat-label { color: var(--muted); font-size: 11px; }
     .stat-value { margin-top: 4px; color: #f3d48b; font-size: 17px; font-weight: 750; }
-    .roll { min-height: 46px; margin-top: 14px; }
-    .effect-roll { width: 100%; min-height: 44px; margin-top: 8px; border-color: rgba(165, 180, 252, 0.45); color: #dce2ff; }
+    .cards-panel { display: grid; gap: 6px; padding: 8px; border: 1px solid rgba(165, 180, 252, 0.3); border-radius: 12px; background: rgba(99, 102, 241, 0.08); }
+    .cards-panel[hidden] { display: none; }
+    .cards-title { color: #dce2ff; font-size: 12px; font-weight: 700; }
+    .card-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .card-choice { display: grid; min-width: 0; min-height: 68px; align-content: center; justify-items: center; gap: 3px; padding: 5px 3px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.06); cursor: pointer; text-align: center; }
+    .card-choice:not(:disabled):hover, .card-choice.selected { border-color: #a5b4fc; background: rgba(129, 140, 248, .2); }
+    .card-choice.face-down { border-color: rgba(165, 180, 252, 0.4); background: linear-gradient(145deg, rgba(129, 140, 248, .22), rgba(99, 102, 241, .08)); }
+    .card-choice:disabled { cursor: default; opacity: .7; }
+    .card-choice[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #a5b4fc; }
+    .card-choice-icon { font-size: 18px; line-height: 1; }
+    .card-choice-name { overflow: hidden; max-width: 100%; color: #f3f4f6; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .card-choice-desc { color: var(--muted); font-size: 9px; line-height: 1.2; }
     .result { min-height: 85px; margin: 14px 0; color: #dce2ee; font-size: 13px; line-height: 1.65; }
     .result strong { color: #ffe08a; }
     .history-title { margin: auto 0 7px; color: #d3d9e6; font-size: 12px; font-weight: 700; }
@@ -184,14 +200,47 @@
       .history { max-height: 110px; }
     }
     @media (max-width: 480px) {
-      .board { aspect-ratio: 5 / 8; gap: 4px; }
-      .tile { border-radius: 7px; }
-      .tile .emoji { font-size: 17px; }
-      .tile .name { font-size: 9px; }
-      .tile .effect { font-size: 8px; }
-      .tile .number { top: 2px; left: 3px; font-size: 8px; }
-      .token { right: 2px; bottom: 1px; font-size: 12px; }
+      body { padding: 6px 8px 8px; }
+      header { margin: 6px 0 8px; }
+      h1 { font-size: 23px; }
+      .subtitle { margin-top: 3px; font-size: 11px; }
+      .connection { padding: 8px 10px; border-radius: 12px; }
+      .connection summary { font-size: 12px; }
+      .connection-content { gap: 6px; margin-top: 8px; }
       #host { width: min(190px, 52vw); }
+      .game-layout { gap: 6px; margin-top: 7px; }
+      .board-wrap { padding: 6px; border-radius: 12px; }
+      .board { aspect-ratio: 4 / 3; gap: 3px; }
+      .tile { padding: 1px; border-radius: 5px; }
+      .tile .emoji { font-size: 17px; }
+      .tile .name { margin-top: 1px; font-size: 8px; }
+      .tile .effect { display: none; }
+      .tile .number { top: 1px; left: 2px; font-size: 7px; }
+      .token { right: 1px; bottom: 0; font-size: 10px; }
+      .path-tip { margin: 3px 0 0; font-size: 8px; line-height: 1.2; }
+      .side-panel { display: grid; min-height: 0; grid-template-columns: 1fr 1fr; gap: 5px; padding: 7px; border-radius: 12px; }
+      .hud, .dice-stage, .cards-panel, .result { grid-column: 1 / -1; }
+      .hud { gap: 5px; }
+      .stat { padding: 5px 7px; border-radius: 7px; }
+      .stat-label { font-size: 9px; }
+      .stat-value { margin-top: 1px; font-size: 12px; }
+      .dice-stage { margin: 0; }
+      .dice-caption { font-size: 9px; }
+      .die { width: 40px; height: 40px; margin: 2px auto; border-radius: 9px; font-size: 25px; }
+      .dice-control .button { min-height: 40px; margin-top: 4px; font-size: 10px; }
+      .dice-arrow { margin-top: 14px; font-size: 15px; }
+      .cards-panel { grid-column: 1 / -1; gap: 4px; padding: 5px; }
+      .cards-title { font-size: 10px; }
+      .card-options { gap: 4px; }
+      .card-choice { min-height: 48px; gap: 2px; padding: 3px 2px; border-radius: 7px; }
+      .card-choice-icon { font-size: 15px; }
+      .card-choice-name { font-size: 8px; }
+      .card-choice-desc { font-size: 7px; }
+      .result { min-height: 27px; margin: 0; font-size: 10px; line-height: 1.35; }
+      .history-title, .history, .notice { display: none; }
+    }
+    @media (max-width: 340px) {
+      .board { aspect-ratio: 5 / 8; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -203,108 +252,114 @@
     <a class="back" href="./index.html">← 返回小游戏乐园</a>
     <header>
       <h1>🎲 骰子漫游</h1>
-      <p class="subtitle">先掷步数骰走格，再掷效果骰选节奏；收集星星，挑战终点！</p>
+      <p class="subtitle">先掷步数骰走格，再掷效果骰选节奏；小心必停站的震动惩罚！</p>
     </header>
 
-    <section class="connection" aria-label="Lovense 设备连接设置">
-      <div class="field">
-        <label for="protocol">连接方式</label>
-        <select id="protocol">
-          <option value="http">HTTP</option>
-          <option value="https">HTTPS（远程）</option>
-        </select>
+    <details class="connection" id="connectionSettings" aria-label="Lovense 设备连接设置" open>
+      <summary>🔌 Lovense 设备设置 <span class="summary-status" id="summaryStatus">未连接 · 本地模式</span></summary>
+      <div class="connection-content">
+        <div class="field">
+          <label for="protocol">连接方式</label>
+          <select id="protocol">
+            <option value="http">HTTP</option>
+            <option value="https">HTTPS（远程）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="host">Game Mode IP / 地址</label>
+          <input id="host" type="text" inputmode="url" autocomplete="off" placeholder="Lovense Remote 显示的 IP" />
+        </div>
+        <div class="field">
+          <label for="port">端口</label>
+          <input id="port" type="number" min="1" max="65535" value="20010" />
+        </div>
+        <label class="toggle"><input id="enabled" type="checkbox" /> 启用格子震动</label>
+        <button class="button" id="connectButton" type="button">测试连接</button>
+        <button class="button stop" id="stopButton" type="button">停止</button>
+        <div class="status" id="status" role="status" aria-live="polite">本地模式：掷骰即可游玩，设备控制未启用。</div>
+        <p class="help">在 Lovense Remote 开启 Game Mode，填入显示的 IP 和端口后点「测试连接」。卡牌格抽 5 张未知卡，选 1 张翻开；卡牌随机绑定渐强、渐弱或脉冲模式及 10–16 秒时长，效果骰只决定强度。精准停靠会增强本次效果；被必停站拦下则触发最高强度惩罚并跳过下回合。</p>
       </div>
-      <div class="field">
-        <label for="host">Game Mode IP / 地址</label>
-        <input id="host" type="text" inputmode="url" autocomplete="off" placeholder="Lovense Remote 显示的 IP" />
-      </div>
-      <div class="field">
-        <label for="port">端口</label>
-        <input id="port" type="number" min="1" max="65535" value="20010" />
-      </div>
-      <label class="toggle"><input id="enabled" type="checkbox" /> 启用格子震动</label>
-      <button class="button" id="connectButton" type="button">测试连接</button>
-      <button class="button" id="stopButton" type="button">停止</button>
-      <div class="status" id="status" role="status" aria-live="polite">本地模式：掷骰即可游玩，设备控制未启用。</div>
-      <p class="help">在 Lovense Remote 开启 Game Mode，填入显示的 IP 和端口后点「测试连接」。落到格子后，还要亲自掷效果骰；只有勾选启用且连接成功时才会发送指令。效果骰 1–2 为持续节奏、3–6 为间歇节奏，点数越高强度/时长越高；特殊格会额外加成。</p>
-    </section>
+    </details>
 
     <section class="game-layout" aria-label="骰子漫游棋盘">
       <div class="board-wrap">
         <div class="board" id="board" aria-label="40 格蛇形棋盘"></div>
-        <p class="path-tip">从 🏁 起点出发，按编号沿蛇形路线前进 · ⭐ 星星格加分 · ☁️ 休息格免掷效果骰</p>
+        <p class="path-tip">📜 8 个卡牌格抽 5 张未知卡，翻开 1 张 · 卡牌时长 10–16 秒 · 每行一个必停站 · 精准停靠 +6 级、+4 秒（最高 12 秒）</p>
       </div>
 
       <aside class="side-panel">
         <div class="hud">
           <div class="stat"><div class="stat-label">所在格</div><div class="stat-value" id="position">起点</div></div>
-          <div class="stat"><div class="stat-label">星星</div><div class="stat-value" id="score">0 ⭐</div></div>
           <div class="stat"><div class="stat-label">回合</div><div class="stat-value" id="turns">0</div></div>
         </div>
         <div class="dice-stage">
-          <div>
-            <div class="dice-caption">步数骰</div>
+          <div class="dice-control">
             <div class="die" id="die" aria-label="步数骰">⚀</div>
+            <div class="dice-caption">步数骰</div>
+            <button class="button primary" id="rollButton" type="button">🎲 掷步数骰</button>
           </div>
           <div class="dice-arrow" aria-hidden="true">→</div>
-          <div>
-            <div class="dice-caption">效果骰</div>
+          <div class="dice-control">
             <div class="die" id="effectDie" aria-label="效果骰">?</div>
+            <div class="dice-caption">效果骰</div>
+            <button class="button effect-roll" id="effectButton" type="button" disabled>✨ 掷效果骰</button>
           </div>
         </div>
-        <button class="button primary roll" id="rollButton" type="button">🎲 掷步数骰</button>
-        <button class="button effect-roll" id="effectButton" type="button" disabled>✨ 掷效果骰</button>
+        <div class="cards-panel" id="cardsPanel" hidden>
+          <div class="cards-title">抽到 5 张神秘卡，选 1 张翻开</div>
+          <div class="card-options" id="cardOptions"></div>
+        </div>
         <div class="result" id="result" aria-live="polite">准备好了吗？掷骰开始这一局。</div>
         <div class="history-title">最近行动</div>
         <ol class="history" id="history" aria-live="polite"></ol>
       </aside>
     </section>
 
-    <p class="notice">效果骰控制 Lv.2–20、2–8 秒；部分点数会触发间歇节奏。你可以随时关闭震动或点「停止」。指令由浏览器直接发送至 Game Mode，不经过本网页服务器。详见 <a href="https://developer.lovense.com/docs/standard-solutions/standard-api.html" target="_blank" rel="noreferrer">Lovense 开发者文档</a>。</p>
+    <p class="notice">普通效果骰为 2–8 秒；卡牌时长随机为 10–16 秒，效果骰决定强度。精准停靠最高 Lv.20、12 秒，被拦停为 Lv.20、16 秒。你可以随时关闭震动或点「停止」。指令由浏览器直接发送至 Game Mode，不经过本网页服务器。详见 <a href="https://developer.lovense.com/docs/standard-solutions/standard-api.html" target="_blank" rel="noreferrer">Lovense 开发者文档</a>。</p>
   </main>
 
   <script>
     const tiles = [
-      { name: "起点", emoji: "🏁", kind: "start", points: 0 },
+      { name: "起点", emoji: "🏁", kind: "start" },
       { name: "萤火", emoji: "✨" },
-      { name: "花园", emoji: "🌿" },
+      { name: "卡牌格", emoji: "🃏", kind: "card" },
       { name: "好运", emoji: "🍀", kind: "boost", levelBonus: 2 },
-      { name: "风铃", emoji: "🎐" },
+      { name: "卡牌格", emoji: "🃏", kind: "card" },
       { name: "露珠", emoji: "💧" },
       { name: "充能", emoji: "⚡", kind: "boost", levelBonus: 3 },
-      { name: "星星", emoji: "⭐", kind: "jackpot", points: 3 },
+      { name: "必停站", emoji: "🛑", kind: "mandatory" },
       { name: "溪流", emoji: "🌊" },
       { name: "云朵", emoji: "☁️", kind: "rest" },
-      { name: "泡泡", emoji: "🫧" },
+      { name: "卡牌格", emoji: "🃏", kind: "card" },
       { name: "月光", emoji: "🌙" },
       { name: "加时", emoji: "⏳", kind: "long", secondsBonus: 2 },
       { name: "花火", emoji: "🎆" },
-      { name: "蜜糖", emoji: "🍯" },
+      { name: "必停站", emoji: "🛑", kind: "mandatory" },
       { name: "幸运", emoji: "🧧", kind: "boost", levelBonus: 2 },
-      { name: "星星", emoji: "⭐", kind: "jackpot", points: 3 },
-      { name: "节拍", emoji: "🎵" },
+      { name: "强音", emoji: "🔊", kind: "boost", levelBonus: 3 },
+      { name: "卡牌格", emoji: "🃏", kind: "card" },
       { name: "云朵", emoji: "☁️", kind: "rest" },
-      { name: "宝箱", emoji: "🎁", kind: "jackpot", points: 5 },
-      { name: "彩虹", emoji: "🌈" },
+      { name: "回声", emoji: "🔔", kind: "long", secondsBonus: 2 },
+      { name: "卡牌格", emoji: "🃏", kind: "card" },
       { name: "微风", emoji: "🍃" },
-      { name: "充能", emoji: "🔋", kind: "boost", levelBonus: 3 },
-      { name: "星星", emoji: "⭐", kind: "jackpot", points: 3 },
+      { name: "必停站", emoji: "🛑", kind: "mandatory" },
+      { name: "跃动", emoji: "💫", kind: "boost", levelBonus: 2 },
       { name: "蝴蝶", emoji: "🦋" },
-      { name: "加时", emoji: "⏳", kind: "long", secondsBonus: 2 },
+      { name: "卡牌格", emoji: "🃏", kind: "card" },
       { name: "好运", emoji: "🍀", kind: "boost", levelBonus: 2 },
-      { name: "花园", emoji: "🌸" },
+      { name: "必停站", emoji: "🛑", kind: "mandatory" },
       { name: "云朵", emoji: "☁️", kind: "rest" },
-      { name: "宝箱", emoji: "🎁", kind: "jackpot", points: 5 },
-      { name: "篝火", emoji: "🔥" },
+      { name: "余韵", emoji: "🎶", kind: "long", secondsBonus: 2 },
+      { name: "卡牌格", emoji: "🃏", kind: "card" },
       { name: "跃动", emoji: "💫" },
       { name: "充能", emoji: "⚡", kind: "boost", levelBonus: 3 },
-      { name: "星星", emoji: "⭐", kind: "jackpot", points: 3 },
+      { name: "高潮", emoji: "🔥", kind: "boost", levelBonus: 3 },
       { name: "时光", emoji: "⌛", kind: "long", secondsBonus: 2 },
-      { name: "好运", emoji: "🍀", kind: "boost", levelBonus: 2 },
+      { name: "必停站", emoji: "🛑", kind: "mandatory" },
       { name: "云朵", emoji: "☁️", kind: "rest" },
-      { name: "舞台", emoji: "🎤", kind: "boost", levelBonus: 3 },
-      { name: "黄金星", emoji: "🌟", kind: "jackpot", points: 8 },
-      { name: "终点", emoji: "🏆", kind: "finish", points: 5, levelBonus: 2 }
+      { name: "卡牌格", emoji: "🃏", kind: "card" },
+      { name: "热浪", emoji: "♨️", kind: "long", secondsBonus: 2 },
+      { name: "终点", emoji: "🏆", kind: "finish", levelBonus: 2 }
     ];
     const effectProfiles = [
       { level: 2, seconds: 2, mode: "轻柔持续" },
@@ -314,8 +369,21 @@
       { level: 15, seconds: 8, mode: "双拍", run: 2, pause: 2 },
       { level: 20, seconds: 8, mode: "强拍", run: 3, pause: 2 }
     ];
+    const modeCards = [
+      { name: "渐强", icon: "📈", description: "强度逐步上升", mode: "渐强", progression: "up" },
+      { name: "渐弱", icon: "📉", description: "强度逐步下降", mode: "渐弱", progression: "down" },
+      { name: "脉冲", icon: "⚡", description: "震 2s / 停 2s", mode: "脉冲", run: 2, pause: 2 },
+      { name: "双脉冲", icon: "💥", description: "震 2s / 停 3s", mode: "双脉冲", run: 2, pause: 3 },
+      { name: "长脉冲", icon: "〰️", description: "震 4s / 停 2s", mode: "长脉冲", run: 4, pause: 2 },
+      { name: "呼吸脉冲", icon: "🌬️", description: "震 3s / 停 3s", mode: "呼吸脉冲", run: 3, pause: 3 }
+    ];
+    const cardDurations = [10, 11, 12, 13, 14, 15, 16];
     const diceFaces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
     const boardEl = document.getElementById("board");
+    const connectionSettingsEl = document.getElementById("connectionSettings");
+    const summaryStatusEl = document.getElementById("summaryStatus");
+    const cardsPanelEl = document.getElementById("cardsPanel");
+    const cardOptionsEl = document.getElementById("cardOptions");
     const rollButton = document.getElementById("rollButton");
     const effectButton = document.getElementById("effectButton");
     const dieEl = document.getElementById("die");
@@ -329,15 +397,19 @@
     const historyEl = document.getElementById("history");
     let position = 0;
     let turns = 0;
-    let score = 0;
     let rolling = false;
     let connected = false;
+    let effectSequenceId = 0;
     let pendingTile = null;
+    let pendingStopType = "";
+    let drawnCards = [];
+    let selectedCard = null;
+    let skipNextTurn = false;
     let finished = false;
 
     function renderBoard() {
       boardEl.querySelectorAll(".tile").forEach(cell => cell.remove());
-      const columns = window.matchMedia("(max-width: 480px)").matches ? 5 : 8;
+      const columns = window.matchMedia("(max-width: 340px)").matches ? 5 : 8;
       const rows = Math.ceil(tiles.length / columns);
       boardEl.style.setProperty("--board-columns", columns);
       boardEl.style.setProperty("--board-rows", rows);
@@ -349,27 +421,87 @@
         cell.className = `tile${tile.kind ? ` ${tile.kind}` : ""}${index === position ? " current" : ""}`;
         cell.style.gridRow = String(row);
         cell.style.gridColumn = String(column);
-        const modifier = tile.kind === "start"
-          ? "出发"
-          : tile.kind === "rest"
-            ? "休息"
-            : tile.levelBonus
-              ? `强度 +${tile.levelBonus}`
-              : tile.secondsBonus
-                ? `时长 +${tile.secondsBonus}s`
-                : tile.points > 1
-                  ? `+${tile.points} ⭐`
-                  : tile.kind === "finish"
-                    ? "终点"
-                    : "掷效果骰";
+        let modifier = "掷效果骰";
+        if (tile.kind === "start") modifier = "出发";
+        else if (tile.kind === "rest") modifier = "休息";
+        else if (tile.kind === "card") modifier = "抽 5 选 1";
+        else if (tile.kind === "mandatory") modifier = "必停";
+        else if (tile.kind === "finish") modifier = "终点";
+        else if (tile.levelBonus) modifier = `强度 +${tile.levelBonus}`;
+        else if (tile.secondsBonus) modifier = `时长 +${tile.secondsBonus}s`;
         cell.setAttribute("aria-label", `第 ${index + 1} 格，${tile.name}，${modifier}`);
         cell.innerHTML = `<span class="number">${String(index + 1).padStart(2, "0")}</span><span class="emoji" aria-hidden="true">${tile.emoji}</span><span class="name">${tile.name}</span><span class="effect">${modifier}</span>${index === position ? '<span class="token" aria-label="玩家位置">🧍</span>' : ""}`;
         boardEl.appendChild(cell);
       });
     }
 
+    function updateActionControls() {
+      effectButton.disabled = rolling || !pendingTile || (pendingTile.kind === "card" && !selectedCard);
+      if (finished) {
+        rollButton.textContent = "🏁 再来一局";
+        rollButton.disabled = rolling;
+      } else if (skipNextTurn) {
+        rollButton.textContent = "⏭️ 跳过罚停回合";
+        rollButton.disabled = rolling;
+      } else {
+        rollButton.textContent = "🎲 掷步数骰";
+        rollButton.disabled = rolling || Boolean(pendingTile);
+      }
+    }
+
+    function hideCards() {
+      cardsPanelEl.hidden = true;
+      cardOptionsEl.replaceChildren();
+      drawnCards = [];
+      selectedCard = null;
+    }
+
+    function shuffle(items) {
+      const deck = [...items];
+      for (let index = deck.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [deck[index], deck[swapIndex]] = [deck[swapIndex], deck[index]];
+      }
+      return deck;
+    }
+
+    function drawFiveCards() {
+      const deck = shuffle(modeCards);
+      const durations = shuffle(cardDurations);
+      drawnCards = deck.slice(0, 5).map((card, index) => ({ ...card, seconds: durations[index] }));
+      selectedCard = null;
+      cardsPanelEl.hidden = false;
+      cardOptionsEl.replaceChildren();
+
+      drawnCards.forEach(card => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "card-choice face-down";
+        button.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-label", "神秘模式卡，点击翻开");
+        button.innerHTML = '<span class="card-choice-icon" aria-hidden="true">❔</span><span class="card-choice-name">神秘模式</span><span class="card-choice-desc">点击翻开</span>';
+        button.addEventListener("click", () => {
+          if (selectedCard) return;
+          selectedCard = card;
+          cardOptionsEl.querySelectorAll(".card-choice").forEach(choice => {
+            const selected = choice === button;
+            choice.classList.toggle("selected", selected);
+            choice.setAttribute("aria-pressed", String(selected));
+            choice.disabled = !selected;
+          });
+          button.classList.remove("face-down");
+          button.setAttribute("aria-label", `已翻开：${card.name}，${card.description}，${card.seconds} 秒`);
+          button.innerHTML = `<span class="card-choice-icon" aria-hidden="true">${card.icon}</span><span class="card-choice-name">${card.name}</span><span class="card-choice-desc">${card.description} · ${card.seconds} 秒</span>`;
+          resultEl.textContent = `翻开「${card.name}」卡（${card.seconds} 秒）；再掷效果骰决定强度。`;
+          updateActionControls();
+        });
+        cardOptionsEl.appendChild(button);
+      });
+    }
+
     function setStatus(message, isError = false) {
       statusEl.textContent = message;
+      summaryStatusEl.textContent = message;
       statusEl.classList.toggle("error", isError);
     }
 
@@ -435,6 +567,7 @@
     }
 
     async function stopToy() {
+      effectSequenceId += 1;
       try {
         await sendCommand({ command: "Function", action: "Stop", timeSec: 0, stopPrevious: 1, apiVer: 1 });
         connected = true;
@@ -445,6 +578,16 @@
       }
     }
 
+    function getProgressionLevels(level, seconds, progression) {
+      const stages = Math.min(3, seconds, level);
+      if (stages === 1) return [level];
+      const startLevel = Math.max(1, Math.floor(level * 0.35));
+      const ascendingLevels = Array.from({ length: stages }, (_, index) =>
+        Math.round(startLevel + (level - startLevel) * index / (stages - 1))
+      );
+      return progression === "down" ? ascendingLevels.reverse() : ascendingLevels;
+    }
+
     async function triggerEffect(profile, tile, level, seconds) {
       if (!enabledEl.checked) return "本地效果完成，设备震动未启用。";
       if (!connected) {
@@ -452,19 +595,42 @@
         setStatus(`${message} 请先填写地址并测试连接。`, true);
         return message;
       }
-      const payload = {
-        command: "Function",
-        action: `Vibrate:${level}`,
-        timeSec: seconds,
-        stopPrevious: 1,
-        apiVer: 1
-      };
-      if (profile.run && profile.pause) {
-        payload.loopRunningSec = profile.run;
-        payload.loopPauseSec = profile.pause;
-      }
+      const sequenceId = ++effectSequenceId;
       try {
-        await sendCommand(payload);
+        if (profile.progression) {
+          const levels = getProgressionLevels(level, seconds, profile.progression);
+          const stages = levels.length;
+          const baseSeconds = Math.floor(seconds / stages);
+          const extraSeconds = seconds % stages;
+          for (let index = 0; index < stages; index += 1) {
+            const segmentSeconds = baseSeconds + (index < extraSeconds ? 1 : 0);
+            await sendCommand({
+              command: "Function",
+              action: `Vibrate:${levels[index]}`,
+              timeSec: segmentSeconds,
+              stopPrevious: 1,
+              apiVer: 1
+            });
+            if (sequenceId !== effectSequenceId) return "已停止渐变效果。";
+            if (index < stages - 1) {
+              await new Promise(resolve => window.setTimeout(resolve, segmentSeconds * 1000));
+              if (sequenceId !== effectSequenceId) return "已停止渐变效果。";
+            }
+          }
+        } else {
+          const payload = {
+            command: "Function",
+            action: `Vibrate:${level}`,
+            timeSec: seconds,
+            stopPrevious: 1,
+            apiVer: 1
+          };
+          if (profile.run && profile.pause) {
+            payload.loopRunningSec = profile.run;
+            payload.loopPauseSec = profile.pause;
+          }
+          await sendCommand(payload);
+        }
         connected = true;
         setStatus(`已发送：Lv.${level} · ${seconds} 秒 · ${profile.mode}。`);
         return "已发送到设备。";
@@ -499,84 +665,130 @@
         resetGame();
         return;
       }
+      if (skipNextTurn) {
+        skipNextTurn = false;
+        turns += 1;
+        document.getElementById("turns").textContent = String(turns);
+        resultEl.textContent = "罚停回合已结算，继续前进。";
+        addHistory(`第 ${turns} 回合 · 必停格罚停`);
+        setStatus("罚停回合已结束，可以继续掷骰。");
+        updateActionControls();
+        return;
+      }
+
       rolling = true;
-      rollButton.disabled = true;
-      effectButton.disabled = true;
+      updateActionControls();
+      hideCards();
+      pendingStopType = "";
       const roll = await rollDie(dieEl);
       const previousPosition = position;
-      position = Math.min(position + roll, tiles.length - 1);
+      const requestedPosition = Math.min(position + roll, tiles.length - 1);
+      const mandatoryIndex = tiles.findIndex((tile, index) =>
+        index > previousPosition && index <= requestedPosition && tile.kind === "mandatory"
+      );
+      let stopType = "";
+      if (mandatoryIndex >= 0) {
+        position = mandatoryIndex;
+        stopType = requestedPosition === mandatoryIndex ? "exact" : "forced";
+      } else {
+        position = requestedPosition;
+      }
       turns += 1;
       const tile = tiles[position];
-      const pointsEarned = typeof tile.points === "number" ? tile.points : 1;
-      score += pointsEarned;
       document.getElementById("position").textContent = `${position + 1} · ${tile.name}`;
       document.getElementById("turns").textContent = String(turns);
-      document.getElementById("score").textContent = `${score} ⭐`;
       renderBoard();
-      const overshot = previousPosition + roll > tiles.length - 1;
+
+      if (stopType === "forced") {
+        effectDieEl.textContent = "?";
+        resultEl.innerHTML = `掷出 <strong>${roll}</strong>，经过必停站被拦下！触发强制惩罚：<strong>Lv.20 · 16 秒</strong>，并跳过下回合。`;
+        addHistory(`第 ${turns} 回合 · 被必停站拦下（Lv.20 · 16 秒，罚停）`);
+        setStatus("正在执行强制停靠惩罚。");
+        const delivery = await triggerEffect({ mode: "强制停靠惩罚" }, tile, 20, 16);
+        resultEl.innerHTML += ` ${delivery}`;
+        if (!enabledEl.checked) setStatus("强制停靠惩罚已本地结算；设备震动未启用。");
+        skipNextTurn = true;
+        rolling = false;
+        updateActionControls();
+        return;
+      }
+
       if (tile.kind === "rest") {
         resultEl.innerHTML = `掷出 <strong>${roll}</strong>，落在「<strong>${tile.name}</strong>」：本格休息，不触发震动，继续前进。`;
         addHistory(`第 ${turns} 回合 · 前进 ${roll} 格 → ${tile.name}（休息）`);
         setStatus("休息格：本回合不触发设备效果。");
-        rollButton.disabled = false;
         rolling = false;
+        updateActionControls();
         return;
       }
+
       pendingTile = tile;
+      pendingStopType = stopType;
       effectDieEl.textContent = "?";
-      resultEl.innerHTML = `掷出 <strong>${roll}</strong>，到达「<strong>${tile.name}</strong>」${overshot ? "（抵达终点）" : ""}。${tile.levelBonus ? `强度加成 +${tile.levelBonus}。` : ""}${tile.secondsBonus ? `时长加成 +${tile.secondsBonus} 秒。` : ""}再掷一次效果骰决定效果。`;
-      addHistory(`第 ${turns} 回合 · 前进 ${roll} 格 → ${tile.name}${pointsEarned ? `（+${pointsEarned}⭐）` : ""}`);
-      effectButton.disabled = false;
+      const arrivalNote = stopType === "exact" ? "精准停靠惩罚：本次效果 +6 级、+4 秒（最多 Lv.20、12 秒）。" : "";
+      if (tile.kind === "card") {
+        drawFiveCards();
+        resultEl.textContent = `${arrivalNote}抽到 5 张未知卡，选 1 张翻开；效果骰决定强度。`;
+      } else {
+        resultEl.innerHTML = `${arrivalNote}掷出 <strong>${roll}</strong>，到达「<strong>${tile.name}</strong>」。${tile.levelBonus ? `强度加成 +${tile.levelBonus}。` : ""}${tile.secondsBonus ? `时长加成 +${tile.secondsBonus} 秒。` : ""}再掷效果骰决定效果。`;
+      }
+      addHistory(`第 ${turns} 回合 · 前进 ${roll} 格 → ${tile.name}`);
       rolling = false;
+      updateActionControls();
     }
 
     async function rollEffectDice() {
-      if (rolling || !pendingTile) return;
+      if (rolling || !pendingTile || (pendingTile.kind === "card" && !selectedCard)) return;
       rolling = true;
-      effectButton.disabled = true;
+      updateActionControls();
       const tile = pendingTile;
       const roll = await rollDie(effectDieEl);
       const profile = effectProfiles[roll - 1];
-      const level = Math.min(20, profile.level + (tile.levelBonus || 0));
-      const seconds = Math.min(8, profile.seconds + (tile.secondsBonus || 0));
-      const detail = `效果骰 ${roll}：Lv.${level} · ${seconds} 秒 · ${profile.mode}`;
-      resultEl.innerHTML = `「<strong>${tile.name}</strong>」触发：<strong>${detail}</strong>${profile.run ? `（震 ${profile.run}s / 停 ${profile.pause}s）` : ""}。`;
-      addHistory(detail);
-      const delivery = await triggerEffect(profile, tile, level, seconds);
+      const card = selectedCard;
+      const mode = card || profile;
+      const exactStop = pendingStopType === "exact";
+      const level = Math.min(20, profile.level + (tile.levelBonus || 0) + (exactStop ? 6 : 0));
+      const seconds = card ? card.seconds : Math.min(exactStop ? 12 : 8, profile.seconds + (tile.secondsBonus || 0) + (exactStop ? 4 : 0));
+      const detail = `效果骰 ${roll}：Lv.${level} · ${seconds} 秒 · ${mode.mode}`;
+      const rhythm = mode.progression
+        ? `（${getProgressionLevels(level, seconds, mode.progression).join("→")}级）`
+        : mode.run && mode.pause ? `（震 ${mode.run}s / 停 ${mode.pause}s）` : "（持续）";
+      const punishmentNote = exactStop ? "（精准停靠惩罚）" : "";
+      resultEl.innerHTML = `${card ? `翻开「<strong>${card.name}</strong>」卡；` : ""}<strong>${detail}</strong>${rhythm}${punishmentNote}。`;
+      addHistory(`${detail}${card ? ` · 卡牌：${card.name}` : ""}${punishmentNote}`);
+      const delivery = await triggerEffect(mode, tile, level, seconds);
       resultEl.innerHTML += ` ${delivery}`;
       pendingTile = null;
+      pendingStopType = "";
+      hideCards();
       rolling = false;
 
       if (position === tiles.length - 1) {
         finished = true;
         resultEl.innerHTML += " <strong>抵达终点！挑战完成，按下方按钮再来一局。</strong>";
-        rollButton.textContent = "🏁 再来一局";
-        rollButton.disabled = false;
-      } else {
-        rollButton.disabled = false;
       }
+      updateActionControls();
     }
 
     function resetGame() {
       position = 0;
       turns = 0;
-      score = 0;
       pendingTile = null;
+      pendingStopType = "";
+      skipNextTurn = false;
       finished = false;
+      hideCards();
       dieEl.textContent = "⚀";
       effectDieEl.textContent = "?";
       document.getElementById("position").textContent = "起点";
       document.getElementById("turns").textContent = "0";
-      document.getElementById("score").textContent = "0 ⭐";
       historyEl.replaceChildren();
       resultEl.textContent = "新的一局开始了，掷步数骰出发吧！";
-      rollButton.textContent = "🎲 掷步数骰";
-      rollButton.disabled = false;
-      effectButton.disabled = true;
       setStatus(enabledEl.checked
         ? (connected ? "设备已连接，新的一局准备就绪。" : "震动已启用，请先测试设备连接。")
         : "本地模式：新的一局准备就绪。");
       renderBoard();
+      updateActionControls();
     }
 
     protocolEl.addEventListener("change", () => {
@@ -599,7 +811,11 @@
         setStatus("震动已关闭，继续本地游玩。");
       }
     });
+    if (window.matchMedia("(max-width: 480px)").matches) {
+      connectionSettingsEl.removeAttribute("open");
+    }
     renderBoard();
+    updateActionControls();
     window.addEventListener("resize", renderBoard);
   </script>
 </body>
