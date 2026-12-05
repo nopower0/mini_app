@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#111827" />
-  <meta name="description" content="来玩两款轻松有趣的网页小游戏：三消和打砖块。" />
+  <meta name="description" content="来玩几款轻松有趣的网页小游戏：三消、打砖块和骰子漫游。" />
   <title>小游戏乐园 · 选个游戏玩玩</title>
   <style>
     :root {
@@ -183,6 +183,11 @@
       --glow: #3b82f6;
     }
 
+    .monopoly {
+      --accent: rgba(120, 224, 195, 0.65);
+      --glow: #34d399;
+    }
+
     .game-icon {
       display: grid;
       width: 58px;
@@ -288,7 +293,7 @@
       <section class="intro" aria-labelledby="page-title">
         <div class="eyebrow">随时开玩 · 无需下载</div>
         <h1 id="page-title">选个游戏，<span>放松一下</span></h1>
-        <p>两个简单好玩的网页小游戏，点开就能玩。<br />准备好挑战自己的最高分了吗？</p>
+        <p>几款简单好玩的网页小游戏，点开就能玩。<br />准备好挑战自己的最高分了吗？</p>
       </section>
 
       <nav class="games" aria-label="选择游戏">
@@ -304,6 +309,13 @@
           <h2>打砖块</h2>
           <p>控制挡板接住弹球，击碎砖块，挑战更高关卡。</p>
           <div class="play-link">开始挑战 <span aria-hidden="true">→</span></div>
+        </a>
+
+        <a class="game-card monopoly" href="./monopoly.html">
+          <div class="game-icon" aria-hidden="true">🎲</div>
+          <h2>骰子漫游</h2>
+          <p>40 格蛇形棋盘，先掷步数再掷效果骰；收集星星，解锁不同震动节奏。</p>
+          <div class="play-link">开始漫游 <span aria-hidden="true">→</span></div>
         </a>
       </nav>
     </main>
