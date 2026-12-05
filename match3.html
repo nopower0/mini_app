@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>网页版消消乐 - 快手连击与 Lv.20 震动版</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #161824, #222538);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #fff;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 25px;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #d0d4f0;
+    }
+
+    .legend-item {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hud {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 10px 26px;
+      border-radius: 12px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    }
+
+    .hud-item {
+      text-align: center;
+    }
+
+    .hud-label {
+      font-size: 12px;
+      color: #aab;
+      margin-bottom: 3px;
+    }
+
+    .hud-value {
+      font-size: 22px;
+      font-weight: bold;
+      color: #ffd166;
+    }
+
+    .lovense-panel {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lovense-panel label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #d6daf5;
+    }
+
+    .lovense-panel input[type="text"],
+    .lovense-panel select {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      color: #fff;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .lovense-panel select option {
+      background: #1b1e2e;
+      color: #fff;
+    }
+
+    #lovenseHost {
+      width: 125px;
+    }
+
+    #lovensePort {
+      width: 62px;
+    }
+
+    .mini-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      background: #4ea8de;
+      color: #0b1320;
+    }
+
+    .mini-btn:hover {
+      background: #3b96cc;
+    }
+
+    .status-text {
+      color: #9be7c4;
+      margin-left: auto;
+    }
+
+    .vib-log-box {
+      width: 100%;
+      max-height: 112px;
+      overflow-y: auto;
+      margin-top: 4px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(10, 12, 24, 0.72);
+      border: 1px solid rgba(255, 209, 102, 0.28);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #ffd166;
+      user-select: text;
+      display: none;
+    }
+
+    .vib-log-box.show {
+      display: block;
+    }
+
+    .vib-log-entry {
+      padding: 1px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .vib-log-entry:last-child {
+      border-bottom: none;
+      color: #ffe8a3;
+      font-weight: 600;
+    }
+
+    .board-wrapper {
+      position: relative;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s ease;
+    }
+
+    .board-wrapper.shake {
+      animation: boardShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes boardShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-5px, 3px) rotate(-0.6deg); }
+      40% { transform: translate(5px, -3px) rotate(0.6deg); }
+      60% { transform: translate(-4px, -2px) rotate(-0.4deg); }
+      80% { transform: translate(4px, 2px) rotate(0.4deg); }
+    }
+
+    .board {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(8, 52px);
+      grid-template-rows: repeat(8, 52px);
+      gap: 6px;
+      touch-action: none;
+    }
+
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 6;
+    }
+
+    .cell {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 27px;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.18s ease, background-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cell:active {
+      cursor: grabbing;
+    }
+
+    .cell:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: scale(1.05);
+    }
+
+    .cell.selected {
+      background: rgba(255, 209, 102, 0.35);
+      box-shadow: 0 0 0 3px #ffd166;
+      transform: scale(1.08);
+      z-index: 2;
+    }
+
+    .shape-badge {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 9px;
+      line-height: 1;
+      padding: 1px 2px;
+      border-radius: 3px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .cell.special-row,
+    .cell.special-col {
+      background: linear-gradient(135deg, rgba(6, 214, 160, 0.28), rgba(17, 138, 178, 0.35));
+      box-shadow: inset 0 0 0 2px #06d6a0, 0 0 10px rgba(6, 214, 160, 0.35);
+      cursor: pointer;
+    }
+
+    .cell.special-bomb {
+      background: linear-gradient(135deg, rgba(239, 71, 111, 0.35), rgba(247, 127, 0, 0.35));
+      box-shadow: inset 0 0 0 2px #ff7b54, 0 0 12px rgba(255, 123, 84, 0.45);
+      cursor: pointer;
+    }
+
+    .cell.special-rainbow {
+      background: conic-gradient(from 0deg, #ff595e, #ffca3a, #8ac926, #1982c4, #6a4c93, #ff595e);
+      box-shadow: inset 0 0 0 2px #fff, 0 0 14px rgba(255, 255, 255, 0.6);
+      animation: spinGlow 3s linear infinite;
+    }
+
+    .cell.special-rainbow span.rainbow-core {
+      background: rgba(15, 15, 28, 0.72);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .cell.blasted {
+      background: rgba(255, 243, 176, 0.92) !important;
+      transform: scale(1.24);
+      box-shadow: 0 0 20px #ffd166;
+    }
+
+    .cell.matched {
+      transform: scale(0.1) rotate(25deg);
+      opacity: 0;
+    }
+
+    .fx-particle {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1);
+      animation: particleBurst 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes particleBurst {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.1);
+      }
+    }
+
+    .fx-shockwave {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid #ffd166;
+      box-shadow: 0 0 16px rgba(255, 209, 102, 0.85);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.4);
+      animation: shockwaveExpand 0.5s ease-out forwards;
+    }
+
+    @keyframes shockwaveExpand {
+      0% {
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(0.4);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(3.4);
+      }
+    }
+
+    .fx-beam-h {
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(6, 214, 160, 0), #9ef01a, #ffffff, #06d6a0, rgba(6, 214, 160, 0));
+      box-shadow: 0 0 16px #06d6a0, 0 0 28px #9ef01a;
+      pointer-events: none;
+      transform: translateY(-50%) scaleX(0.2);
+      animation: beamSweepH 0.42s ease-out forwards;
+    }
+
+    @keyframes beamSweepH {
+      0% {
+        opacity: 0.2;
+        transform: translateY(-50%) scaleX(0.2);
+      }
+      45% {
+        opacity: 1;
+        transform: translateY(-50%) scaleX(1.05);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-50%) scaleX(1.1);
+      }
+    }
+
+    .fx-beam-v {
+      position: absolute;
+      top: -8px;
+      bottom: -8px;
+      width: 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(6, 214, 160, 0), #9ef01a, #ffffff, #06d6a0, rgba(6, 214, 160, 0));
+      box-shadow: 0 0 16px #06d6a0, 0 0 28px #9ef01a;
+      pointer-events: none;
+      transform: translateX(-50%) scaleY(0.2);
+      animation: beamSweepV 0.42s ease-out forwards;
+    }
+
+    @keyframes beamSweepV {
+      0% {
+        opacity: 0.2;
+        transform: translateX(-50%) scaleY(0.2);
+      }
+      45% {
+        opacity: 1;
+        transform: translateX(-50%) scaleY(1.05);
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(-50%) scaleY(1.1);
+      }
+    }
+
+    .fx-score-popup {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 16px;
+      color: #ffd166;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75), 0 0 10px rgba(255, 209, 102, 0.55);
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      animation: floatUpFade 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .fx-score-popup.combo {
+      font-size: 18px;
+      color: #ff7b54;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8), 0 0 14px rgba(255, 123, 84, 0.7);
+    }
+
+    @keyframes floatUpFade {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -30%) scale(0.75);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -55%) scale(1.1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -125%) scale(0.95);
+      }
+    }
+
+    @keyframes spinGlow {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      padding: 10px 22px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #06d6a0;
+      color: #111;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    button:hover {
+      background: #05b889;
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    @media (max-width: 500px) {
+      .board {
+        grid-template-columns: repeat(8, 38px);
+        grid-template-rows: repeat(8, 38px);
+        gap: 4px;
+      }
+      .cell {
+        width: 38px;
+        height: 38px;
+        font-size: 20px;
+      }
+      .shape-badge {
+        font-size: 8px;
+        top: 1px;
+        right: 2px;
+      }
+      .cell.special-rainbow span.rainbow-core {
+        width: 30px;
+        height: 30px;
+      }
+      .fx-shockwave {
+        width: 36px;
+        height: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>✨ 水果消消乐 · 快手连击与 Lv.20 版 ✨</h1>
+
+  <div class="legend">
+    <div class="legend-item">滑动或点击交换</div>
+    <div class="legend-item">4连 ➡️/⬇️：点击清行/列</div>
+    <div class="legend-item">T/L连 💣：点击炸 3x3</div>
+    <div class="legend-item">手速越快 + 连击越高 → Lv.20 与长震动</div>
+  </div>
+
+  <div class="lovense-panel">
+    <label>
+      难度:
+      <select id="difficultySelect">
+        <option value="easy">轻松（快手 + 连击易 Lv.20）</option>
+        <option value="normal" selected>标准（节奏连击）</option>
+        <option value="hard">挑战（高门槛连击）</option>
+      </select>
+    </label>
+    <label>
+      快手阈值:
+      <select id="fastWindowSelect">
+        <option value="1200">极快 (≤1.2s)</option>
+        <option value="2200" selected>较快 (≤2.2s)</option>
+        <option value="3500">宽松 (≤3.5s)</option>
+      </select>
+    </label>
+    <label>
+      <input type="checkbox" id="lovenseEnabled" checked />
+      消除震动
+    </label>
+    <label>
+      地址:
+      <input type="text" id="lovenseHost" value="127.0.0.1" placeholder="IP 或域名" />
+    </label>
+    <label>
+      端口:
+      <input type="text" id="lovensePort" value="30010" placeholder="端口" />
+    </label>
+    <button type="button" class="mini-btn" onclick="testLovenseConnection()">测试连接</button>
+    <button type="button" class="mini-btn" onclick="sendStopCommand()">停止</button>
+    <span class="status-text" id="lovenseStatus">未连接</span>
+    <div class="vib-log-box show" id="vibLogBox"></div>
+  </div>
+
+  <div class="hud">
+    <div class="hud-item">
+      <div class="hud-label">当前步数</div>
+      <div class="hud-value" id="moves">0</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">当前得分</div>
+      <div class="hud-value" id="score">0</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">最高纪录</div>
+      <div class="hud-value" id="best">0</div>
+    </div>
+  </div>
+
+  <div class="board-wrapper" id="boardWrapper">
+    <div class="board" id="board">
+      <div class="fx-layer" id="fxLayer"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="initGame()">重新开始</button>
+  </div>
+
+  <script>
+    const ROWS = 8;
+    const COLS = 8;
+    const ICONS = ["🍓", "🍋", "🥥", "🍉", "🍑", "🍒"];
+    const ICON_BADGES = {
+      "🍓": "●",
+      "🍋": "▲",
+      "🥥": "■",
+      "🍉": "◆",
+      "🍑": "★",
+      "🍒": "✚"
+    };
+    const ICON_COLORS = {
+      "🍓": "#ff3b6b",
+      "🍋": "#ffe63b",
+      "🥥": "#f4f7ff",
+      "🍉": "#2ec4b6",
+      "🍑": "#ff8c61",
+      "🍒": "#c92a2a"
+    };
+    const DIFFICULTY_CONFIG = {
+      easy: {
+        paceInterval: 2,
+        boostChance: 0.9,
+        clustersPerWave: 4,
+        baseIntensity: 7,
+        comboStep: 7,
+        lv20ComboThreshold: 3,
+        baseDuration: 0.5,
+        durationPerCombo: 0.45,
+        lv20BonusDuration: 0.4,
+        maxDuration: 2.5
+      },
+      normal: {
+        paceInterval: 3,
+        boostChance: 0.58,
+        clustersPerWave: 2,
+        baseIntensity: 5,
+        comboStep: 5,
+        lv20ComboThreshold: 4,
+        baseDuration: 0.4,
+        durationPerCombo: 0.35,
+        lv20BonusDuration: 0.3,
+        maxDuration: 2.1
+      },
+      hard: {
+        paceInterval: 5,
+        boostChance: 0.3,
+        clustersPerWave: 1,
+        baseIntensity: 4,
+        comboStep: 4,
+        lv20ComboThreshold: 5,
+        baseDuration: 0.35,
+        durationPerCombo: 0.28,
+        lv20BonusDuration: 0.25,
+        maxDuration: 1.9
+      }
+    };
+    const SWIPE_THRESHOLD = 18;
+    const MAX_VIB_LOGS = 10;
+
+    let grid = [];
+    let selected = null;
+    let score = 0;
+    let moveCount = 0;
+    let isBusy = false;
+    let bestScore = Number(localStorage.getItem("match3_best") || 0);
+    let dragState = null;
+
+    // 操作延迟追踪（单位：ms）
+    let lastActionAt = null;
+    let lastActionIntervalMs = null;
+
+    const difficultySelectEl = document.getElementById("difficultySelect");
+    const fastWindowSelectEl = document.getElementById("fastWindowSelect");
+    const lovenseEnabledEl = document.getElementById("lovenseEnabled");
+    const lovenseHostEl = document.getElementById("lovenseHost");
+    const lovensePortEl = document.getElementById("lovensePort");
+    const lovenseStatusEl = document.getElementById("lovenseStatus");
+    const vibLogBoxEl = document.getElementById("vibLogBox");
+
+    let lastVibrateSentAt = 0;
+    let connectedToys = [];
+    let isLovenseConnected = false;
+    let vibLogs = [];
+
+    const boardWrapperEl = document.getElementById("boardWrapper");
+    const boardEl = document.getElementById("board");
+    const fxLayerEl = document.getElementById("fxLayer");
+    const movesEl = document.getElementById("moves");
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+
+    bestEl.textContent = bestScore;
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function getCurrentDifficultyConfig() {
+      return DIFFICULTY_CONFIG[difficultySelectEl.value] || DIFFICULTY_CONFIG.normal;
+    }
+
+    function getFastWindowMs() {
+      const val = Number(fastWindowSelectEl.value);
+      return Number.isFinite(val) && val > 0 ? val : 2200;
+    }
+
+    /**
+     * 返回 0 ~ 1 之间的“快手度”：
+     * 1 表示操作间隔极短（<= 阈值的一半），0 表示操作间隔超过快手阈值或首次操作。
+     */
+    function getSpeedFactor() {
+      if (lastActionIntervalMs === null) return 0;
+      const windowMs = getFastWindowMs();
+      if (lastActionIntervalMs >= windowMs) return 0;
+      const ratio = 1 - lastActionIntervalMs / windowMs;
+      return Math.max(0, Math.min(1, ratio));
+    }
+
+    function formatIntervalLabel() {
+      if (lastActionIntervalMs === null) return "首发";
+      return `${(lastActionIntervalMs / 1000).toFixed(1)}s`;
+    }
+
+    function recordMove() {
+      const now = Date.now();
+      if (lastActionAt !== null) {
+        lastActionIntervalMs = Math.max(0, now - lastActionAt);
+      } else {
+        lastActionIntervalMs = null;
+      }
+      lastActionAt = now;
+
+      moveCount += 1;
+      movesEl.textContent = moveCount;
+    }
+
+    function isComboPaceMove() {
+      const cfg = getCurrentDifficultyConfig();
+      const speedFactor = getSpeedFactor();
+      if (moveCount > 0 && moveCount % cfg.paceInterval === 0) return true;
+      // 手速足够快时，也可提前触发连击助推
+      return moveCount >= 2 && speedFactor >= 0.65 && Math.random() < speedFactor * 0.6;
+    }
+
+    function formatTimeNow() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+
+    function renderVibrationLogs() {
+      if (isLovenseConnected) {
+        vibLogBoxEl.classList.remove("show");
+        return;
+      }
+      vibLogBoxEl.classList.add("show");
+      if (vibLogs.length === 0) {
+        vibLogBoxEl.innerHTML = `<div class="vib-log-entry">[未连接] 手动消除越快 + 连击越高，越易冲 Lv.20 与长震动（保留最后 ${MAX_VIB_LOGS} 条）</div>`;
+        return;
+      }
+      vibLogBoxEl.innerHTML = vibLogs
+        .map((item, idx) => (
+          `<div class="vib-log-entry">#${idx + 1} [${item.time}] ${item.combo}x连击 · 间隔:${item.intervalLabel} · Lv.${item.intensity} | ${item.timeSec.toFixed(1)}s</div>`
+        ))
+        .join("");
+      vibLogBoxEl.scrollTop = vibLogBoxEl.scrollHeight;
+    }
+
+    function appendVibrationLog(intensity, timeSec, combo = 1, intervalLabel = "首发") {
+      vibLogs.push({
+        time: formatTimeNow(),
+        intensity,
+        timeSec,
+        combo,
+        intervalLabel
+      });
+      if (vibLogs.length > MAX_VIB_LOGS) {
+        vibLogs = vibLogs.slice(vibLogs.length - MAX_VIB_LOGS);
+      }
+      renderVibrationLogs();
+    }
+
+    function isClickableBomb(tile) {
+      return tile && (tile.special === "row" || tile.special === "col" || tile.special === "bomb");
+    }
+
+    function getLovenseBaseUrl() {
+      const host = (lovenseHostEl.value || "127.0.0.1").trim();
+      const port = (lovensePortEl.value || "30010").trim();
+      const protocol = window.location.protocol === "https:" ? "https" : "http";
+      return `${protocol}://${host}:${port}/command`;
+    }
+
+    function setLovenseStatus(text, isError = false) {
+      lovenseStatusEl.textContent = text;
+      lovenseStatusEl.style.color = isError ? "#ff8fa3" : "#9be7c4";
+      renderVibrationLogs();
+    }
+
+    async function postLovenseCommand(payload) {
+      const url = getLovenseBaseUrl();
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-platform": "Match3FruitGame"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      return response.json();
+    }
+
+    async function testLovenseConnection() {
+      try {
+        setLovenseStatus("连接中...");
+        const data = await postLovenseCommand({ command: "GetToys", apiVer: 1 });
+        isLovenseConnected = true;
+        const rawToys = data?.data?.toys || data?.toys || null;
+        if (rawToys && typeof rawToys === "object") {
+          connectedToys = Array.isArray(rawToys) ? rawToys : Object.values(rawToys);
+          setLovenseStatus(`已连接 (${connectedToys.length} 台设备)`);
+        } else {
+          setLovenseStatus("已连接");
+        }
+      } catch (err) {
+        isLovenseConnected = false;
+        setLovenseStatus("未连接", true);
+      }
+    }
+
+    async function sendStopCommand() {
+      try {
+        await postLovenseCommand({
+          command: "Function",
+          action: "Stop",
+          timeSec: 0,
+          apiVer: 1
+        });
+        isLovenseConnected = true;
+        setLovenseStatus("已停止震动");
+      } catch (err) {
+        isLovenseConnected = false;
+        appendVibrationLog(0, 0, 0, formatIntervalLabel());
+        setLovenseStatus("未连接", true);
+      }
+    }
+
+    async function triggerMatchVibration({ clearedCount = 3, combo = 1, hasSpecial = false, isRainbow = false }) {
+      if (!lovenseEnabledEl.checked) return;
+
+      const now = Date.now();
+      if (now - lastVibrateSentAt < 100 && combo < 2 && !hasSpecial && !isRainbow) return;
+      lastVibrateSentAt = now;
+
+      const cfg = getCurrentDifficultyConfig();
+      const safeCombo = Math.max(1, combo);
+      const speedFactor = getSpeedFactor(); // 0 ~ 1，操作越快越接近 1
+      const intervalLabel = formatIntervalLabel();
+
+      // 手速越快，等效连击与强度加成越高
+      const speedIntensityBonus = Math.round(speedFactor * 5);
+      const speedDurationBonus = Number((speedFactor * 0.45).toFixed(2));
+      const effectiveCombo = safeCombo + (speedFactor >= 0.7 ? 1 : 0);
+
+      const clearMinorBoost = Math.min(Math.floor(clearedCount / 4), 2);
+      const specialMinorBoost = isRainbow ? 2 : (hasSpecial ? 1 : 0);
+
+      let intensity =
+        cfg.baseIntensity +
+        (safeCombo - 1) * cfg.comboStep +
+        speedIntensityBonus +
+        clearMinorBoost +
+        specialMinorBoost;
+
+      let timeSec =
+        cfg.baseDuration +
+        (safeCombo - 1) * cfg.durationPerCombo +
+        speedDurationBonus +
+        Math.min(clearedCount * 0.02, 0.25);
+
+      if (effectiveCombo >= cfg.lv20ComboThreshold || safeCombo >= cfg.lv20ComboThreshold) {
+        const extraCombos = Math.max(0, safeCombo - cfg.lv20ComboThreshold);
+        intensity = 20;
+        timeSec += cfg.lv20BonusDuration + extraCombos * 0.22;
+      }
+
+      intensity = Math.max(1, Math.min(20, Math.round(intensity)));
+      timeSec = Number(Math.max(0.3, Math.min(cfg.maxDuration, timeSec)).toFixed(1));
+
+      const payload = {
+        command: "Function",
+        action: `Vibrate:${intensity}`,
+        timeSec,
+        apiVer: 1
+      };
+
+      try {
+        await postLovenseCommand(payload);
+        isLovenseConnected = true;
+        renderVibrationLogs();
+        setLovenseStatus(`${safeCombo}x · Lv.${intensity} (${timeSec}s)`);
+      } catch (err) {
+        isLovenseConnected = false;
+        appendVibrationLog(intensity, timeSec, safeCombo, intervalLabel);
+        setLovenseStatus("未连接", true);
+      }
+    }
+
+    function getCellCenterInBoard(r, c) {
+      const cellEl = getCellEl(r, c);
+      if (cellEl) {
+        return {
+          x: cellEl.offsetLeft + cellEl.offsetWidth / 2,
+          y: cellEl.offsetTop + cellEl.offsetHeight / 2
+        };
+      }
+      const stepX = boardEl.clientWidth / COLS;
+      const stepY = boardEl.clientHeight / ROWS;
+      return {
+        x: (c + 0.5) * stepX,
+        y: (r + 0.5) * stepY
+      };
+    }
+
+    function spawnCellParticles(r, c, color = "#ffd166", count = 7) {
+      const { x, y } = getCellCenterInBoard(r, c);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const dist = 22 + Math.random() * 26;
+        const dx = `${Math.cos(angle) * dist}px`;
+        const dy = `${Math.sin(angle) * dist}px`;
+
+        const dot = document.createElement("div");
+        dot.className = "fx-particle";
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        dot.style.background = color;
+        dot.style.boxShadow = `0 0 8px ${color}`;
+        dot.style.setProperty("--dx", dx);
+        dot.style.setProperty("--dy", dy);
+        fxLayerEl.appendChild(dot);
+
+        setTimeout(() => dot.remove(), 580);
+      }
+    }
+
+    function spawnShockwave(r, c) {
+      const { x, y } = getCellCenterInBoard(r, c);
+      const ring = document.createElement("div");
+      ring.className = "fx-shockwave";
+      ring.style.left = `${x}px`;
+      ring.style.top = `${y}px`;
+      fxLayerEl.appendChild(ring);
+      setTimeout(() => ring.remove(), 520);
+    }
+
+    function spawnLaserBeam(dir, index) {
+      const { x, y } = getCellCenterInBoard(
+        dir === "row" ? index : 0,
+        dir === "col" ? index : 0
+      );
+      const beam = document.createElement("div");
+      if (dir === "row") {
+        beam.className = "fx-beam-h";
+        beam.style.top = `${y}px`;
+      } else {
+        beam.className = "fx-beam-v";
+        beam.style.left = `${x}px`;
+      }
+      fxLayerEl.appendChild(beam);
+      setTimeout(() => beam.remove(), 450);
+    }
+
+    function spawnScorePopup(r, c, points, combo) {
+      const { x, y } = getCellCenterInBoard(r, c);
+      const popup = document.createElement("div");
+      popup.className = combo > 1 ? "fx-score-popup combo" : "fx-score-popup";
+      popup.style.left = `${x}px`;
+      popup.style.top = `${y}px`;
+      popup.textContent = combo > 1 ? `+${points} · ${combo}x 连击!` : `+${points}`;
+      fxLayerEl.appendChild(popup);
+      setTimeout(() => popup.remove(), 820);
+    }
+
+    function triggerBoardShake() {
+      boardWrapperEl.classList.remove("shake");
+      void boardWrapperEl.offsetWidth;
+      boardWrapperEl.classList.add("shake");
+      setTimeout(() => boardWrapperEl.classList.remove("shake"), 360);
+    }
+
+    function randomIcon() {
+      return ICONS[Math.floor(Math.random() * ICONS.length)];
+    }
+
+    function createTile(icon = randomIcon(), special = null) {
+      return { icon, special };
+    }
+
+    function getSpecialSymbol(special) {
+      switch (special) {
+        case "row": return "➡️";
+        case "col": return "⬇️";
+        case "bomb": return "💣";
+        case "rainbow": return "🌈";
+        default: return "";
+      }
+    }
+
+    function initGame() {
+      score = 0;
+      moveCount = 0;
+      lastActionAt = null;
+      lastActionIntervalMs = null;
+      selected = null;
+      dragState = null;
+      isBusy = false;
+      movesEl.textContent = moveCount;
+      fxLayerEl.innerHTML = "";
+      updateHUD();
+      renderVibrationLogs();
+
+      grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          let icon;
+          do {
+            icon = randomIcon();
+          } while (
+            (c >= 2 && grid[r][c - 1].icon === icon && grid[r][c - 2].icon === icon) ||
+            (r >= 2 && grid[r - 1][c].icon === icon && grid[r - 2][c].icon === icon)
+          );
+          grid[r][c] = createTile(icon, null);
+        }
+      }
+      renderBoard();
+    }
+
+    function updateHUD() {
+      scoreEl.textContent = score;
+      if (score > bestScore) {
+        bestScore = score;
+        bestEl.textContent = bestScore;
+        localStorage.setItem("match3_best", bestScore);
+      }
+    }
+
+    function renderBoard(blastedKeys = new Set()) {
+      const existingCells = Array.from(boardEl.querySelectorAll(".cell"));
+      existingCells.forEach((el) => el.remove());
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const tile = grid[r][c];
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+
+          if (selected && selected.r === r && selected.c === c) {
+            cell.classList.add("selected");
+          }
+
+          if (tile) {
+            if (tile.special === "row") cell.classList.add("special-row");
+            if (tile.special === "col") cell.classList.add("special-col");
+            if (tile.special === "bomb") cell.classList.add("special-bomb");
+            if (tile.special === "rainbow") cell.classList.add("special-rainbow");
+
+            if (blastedKeys.has(`${r},${c}`)) {
+              cell.classList.add("blasted");
+            }
+
+            if (tile.special === "rainbow") {
+              cell.innerHTML = `<span class="rainbow-core">🌈</span>`;
+            } else if (tile.special) {
+              cell.textContent = getSpecialSymbol(tile.special);
+            } else {
+              cell.textContent = tile.icon;
+              const badge = document.createElement("span");
+              badge.className = "shape-badge";
+              badge.textContent = ICON_BADGES[tile.icon] || "";
+              cell.appendChild(badge);
+            }
+          }
+
+          cell.addEventListener("pointerdown", (e) => handlePointerDown(e, r, c));
+          boardEl.insertBefore(cell, fxLayerEl);
+        }
+      }
+    }
+
+    function getCellEl(r, c) {
+      return boardEl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+    }
+
+    function handlePointerDown(e, r, c) {
+      if (isBusy) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+
+      dragState = {
+        r,
+        c,
+        startX: e.clientX,
+        startY: e.clientY,
+        triggered: false
+      };
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (!dragState || dragState.triggered || isBusy) return;
+
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      if (Math.max(absX, absY) < SWIPE_THRESHOLD) return;
+
+      let targetR = dragState.r;
+      let targetC = dragState.c;
+
+      if (absX > absY) {
+        targetC += dx > 0 ? 1 : -1;
+      } else {
+        targetR += dy > 0 ? 1 : -1;
+      }
+
+      dragState.triggered = true;
+      const startPos = { r: dragState.r, c: dragState.c };
+      selected = null;
+
+      if (targetR >= 0 && targetR < ROWS && targetC >= 0 && targetC < COLS) {
+        attemptSwap(startPos, { r: targetR, c: targetC });
+      } else {
+        renderBoard();
+      }
+    });
+
+    function clearDragAndHandleTap() {
+      if (!dragState) return;
+      const wasTriggered = dragState.triggered;
+      const tapPos = { r: dragState.r, c: dragState.c };
+      dragState = null;
+
+      if (!wasTriggered && !isBusy) {
+        handleCellTap(tapPos.r, tapPos.c);
+      }
+    }
+
+    window.addEventListener("pointerup", clearDragAndHandleTap);
+    window.addEventListener("pointercancel", clearDragAndHandleTap);
+
+    async function detonateBombDirectly(r, c) {
+      if (isBusy) return;
+      const tile = grid[r]?.[c];
+      if (!isClickableBomb(tile)) return;
+
+      isBusy = true;
+      selected = null;
+      recordMove();
+
+      const initialSet = new Set([`${r},${c}`]);
+      const blasted = new Set([`${r},${c}`]);
+      const expanded = expandSpecialEffects(initialSet, blasted);
+
+      renderBoard(blasted);
+      await sleep(200);
+
+      expanded.forEach((key) => {
+        const [er, ec] = key.split(",").map(Number);
+        const color = ICON_COLORS[grid[er]?.[ec]?.icon] || "#ffd166";
+        spawnCellParticles(er, ec, color, 7);
+
+        const el = getCellEl(er, ec);
+        if (el) el.classList.add("matched");
+      });
+
+      const gained = expanded.size * 12;
+      score += gained;
+      updateHUD();
+      spawnScorePopup(r, c, gained, 1);
+
+      await triggerMatchVibration({
+        clearedCount: expanded.size,
+        combo: 1,
+        hasSpecial: true,
+        isRainbow: false
+      });
+
+      await sleep(220);
+
+      expanded.forEach((key) => {
+        const [er, ec] = key.split(",").map(Number);
+        grid[er][ec] = null;
+      });
+
+      dropAndRefill();
+      renderBoard();
+      await sleep(220);
+
+      await resolveCascades(2);
+      isBusy = false;
+    }
+
+    function handleCellTap(r, c) {
+      const clickedTile = grid[r]?.[c];
+
+      if (!selected && isClickableBomb(clickedTile)) {
+        detonateBombDirectly(r, c);
+        return;
+      }
+
+      if (!selected) {
+        selected = { r, c };
+        renderBoard();
+        return;
+      }
+
+      if (selected.r === r && selected.c === c) {
+        selected = null;
+        if (isClickableBomb(clickedTile)) {
+          detonateBombDirectly(r, c);
+        } else {
+          renderBoard();
+        }
+        return;
+      }
+
+      const isAdjacent = Math.abs(selected.r - r) + Math.abs(selected.c - c) === 1;
+      if (!isAdjacent) {
+        if (isClickableBomb(clickedTile)) {
+          selected = null;
+          detonateBombDirectly(r, c);
+          return;
+        }
+        selected = { r, c };
+        renderBoard();
+        return;
+      }
+
+      const first = { ...selected };
+      const second = { r, c };
+      selected = null;
+      attemptSwap(first, second);
+    }
+
+    async function attemptSwap(first, second) {
+      if (isBusy) return;
+      isBusy = true;
+
+      swapTiles(first, second);
+      renderBoard();
+      await sleep(180);
+
+      const tileA = grid[first.r][first.c];
+      const tileB = grid[second.r][second.c];
+
+      if (tileA?.special === "rainbow" || tileB?.special === "rainbow") {
+        recordMove();
+        await triggerRainbowSwap(first, second);
+        await resolveCascades(2);
+        isBusy = false;
+        return;
+      }
+
+      const analysis = analyzeMatches(second);
+      if (analysis.matchedSet.size === 0) {
+        swapTiles(first, second);
+        renderBoard();
+        await sleep(180);
+        isBusy = false;
+        return;
+      }
+
+      recordMove();
+      await processTurnMatches(analysis, 1);
+      await resolveCascades(2);
+      isBusy = false;
+    }
+
+    function swapTiles(a, b) {
+      const temp = grid[a.r][a.c];
+      grid[a.r][a.c] = grid[b.r][b.c];
+      grid[b.r][b.c] = temp;
+    }
+
+    function analyzeMatches(preferredPos = null) {
+      const hRuns = [];
+      const vRuns = [];
+
+      for (let r = 0; r < ROWS; r++) {
+        let start = 0;
+        for (let c = 1; c <= COLS; c++) {
+          const same =
+            c < COLS &&
+            grid[r][c] &&
+            grid[r][start] &&
+            grid[r][c].icon === grid[r][start].icon;
+          if (!same) {
+            const len = c - start;
+            if (len >= 3) {
+              const cells = [];
+              for (let k = start; k < c; k++) cells.push({ r, c: k });
+              hRuns.push({ dir: "h", len, icon: grid[r][start].icon, cells });
+            }
+            start = c;
+          }
+        }
+      }
+
+      for (let c = 0; c < COLS; c++) {
+        let start = 0;
+        for (let r = 1; r <= ROWS; r++) {
+          const same =
+            r < ROWS &&
+            grid[r][c] &&
+            grid[start][c] &&
+            grid[r][c].icon === grid[start][c].icon;
+          if (!same) {
+            const len = r - start;
+            if (len >= 3) {
+              const cells = [];
+              for (let k = start; k < r; k++) cells.push({ r: k, c });
+              vRuns.push({ dir: "v", len, icon: grid[start][c].icon, cells });
+            }
+            start = r;
+          }
+        }
+      }
+
+      const matchedSet = new Set();
+      const specialsToSpawn = [];
+      const usedH = new Set();
+      const usedV = new Set();
+
+      const pickSpawnCell = (candidates) => {
+        if (preferredPos) {
+          const hit = candidates.find(
+            (p) => p.r === preferredPos.r && p.c === preferredPos.c
+          );
+          if (hit) return hit;
+        }
+        return candidates[Math.floor(candidates.length / 2)];
+      };
+
+      for (let i = 0; i < hRuns.length; i++) {
+        for (let j = 0; j < vRuns.length; j++) {
+          if (hRuns[i].icon !== vRuns[j].icon) continue;
+          const overlap = hRuns[i].cells.find((hc) =>
+            vRuns[j].cells.some((vc) => vc.r === hc.r && vc.c === hc.c)
+          );
+          if (overlap) {
+            usedH.add(i);
+            usedV.add(j);
+            const union = [...hRuns[i].cells, ...vRuns[j].cells];
+            union.forEach((p) => matchedSet.add(`${p.r},${p.c}`));
+
+            const maxLen = Math.max(hRuns[i].len, vRuns[j].len);
+            const spawnPos = preferredPos && union.some(p => p.r === preferredPos.r && p.c === preferredPos.c)
+              ? preferredPos
+              : overlap;
+
+            specialsToSpawn.push({
+              r: spawnPos.r,
+              c: spawnPos.c,
+              icon: hRuns[i].icon,
+              special: maxLen >= 5 ? "rainbow" : "bomb"
+            });
+          }
+        }
+      }
+
+      hRuns.forEach((run, idx) => {
+        if (usedH.has(idx)) return;
+        run.cells.forEach((p) => matchedSet.add(`${p.r},${p.c}`));
+        if (run.len >= 5) {
+          const pos = pickSpawnCell(run.cells);
+          specialsToSpawn.push({ r: pos.r, c: pos.c, icon: run.icon, special: "rainbow" });
+        } else if (run.len === 4) {
+          const pos = pickSpawnCell(run.cells);
+          specialsToSpawn.push({ r: pos.r, c: pos.c, icon: run.icon, special: "col" });
+        }
+      });
+
+      vRuns.forEach((run, idx) => {
+        if (usedV.has(idx)) return;
+        run.cells.forEach((p) => matchedSet.add(`${p.r},${p.c}`));
+        if (run.len >= 5) {
+          const pos = pickSpawnCell(run.cells);
+          specialsToSpawn.push({ r: pos.r, c: pos.c, icon: run.icon, special: "rainbow" });
+        } else if (run.len === 4) {
+          const pos = pickSpawnCell(run.cells);
+          specialsToSpawn.push({ r: pos.r, c: pos.c, icon: run.icon, special: "row" });
+        }
+      });
+
+      return { matchedSet, specialsToSpawn };
+    }
+
+    async function triggerRainbowSwap(posA, posB) {
+      const tileA = grid[posA.r][posA.c];
+      const tileB = grid[posB.r][posB.c];
+
+      const rainbowPos = tileA?.special === "rainbow" ? posA : posB;
+      const otherPos = tileA?.special === "rainbow" ? posB : posA;
+      const otherTile = grid[otherPos.r][otherPos.c];
+
+      const toClear = new Set([`${rainbowPos.r},${rainbowPos.c}`]);
+      const blasted = new Set([`${rainbowPos.r},${rainbowPos.c}`, `${otherPos.r},${otherPos.c}`]);
+
+      if (otherTile?.special === "rainbow") {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            toClear.add(`${r},${c}`);
+            blasted.add(`${r},${c}`);
+          }
+        }
+      } else if (otherTile) {
+        const targetIcon = otherTile.icon;
+        const targetSpecial = otherTile.special;
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (grid[r][c] && grid[r][c].icon === targetIcon) {
+              toClear.add(`${r},${c}`);
+              blasted.add(`${r},${c}`);
+              if (targetSpecial && targetSpecial !== "rainbow") {
+                grid[r][c].special = targetSpecial;
+              }
+            }
+          }
+        }
+      }
+
+      const expanded = expandSpecialEffects(toClear, blasted);
+      renderBoard(blasted);
+      spawnShockwave(rainbowPos.r, rainbowPos.c);
+      triggerBoardShake();
+
+      await triggerMatchVibration({
+        clearedCount: expanded.size,
+        combo: 2,
+        hasSpecial: true,
+        isRainbow: true
+      });
+      await sleep(260);
+
+      const gained = expanded.size * 15;
+      score += gained;
+      updateHUD();
+      spawnScorePopup(rainbowPos.r, rainbowPos.c, gained, 2);
+      await eliminateAndDrop(expanded);
+    }
+
+    function expandSpecialEffects(initialSet, blastedSet = new Set()) {
+      const finalSet = new Set(initialSet);
+      const queue = Array.from(initialSet).map((key) => {
+        const [r, c] = key.split(",").map(Number);
+        return { r, c };
+      });
+      const triggeredSpecials = new Set();
+
+      while (queue.length > 0) {
+        const { r, c } = queue.shift();
+        const key = `${r},${c}`;
+        const tile = grid[r]?.[c];
+        if (!tile || !tile.special || triggeredSpecials.has(key)) continue;
+
+        triggeredSpecials.add(key);
+        blastedSet.add(key);
+
+        if (tile.special === "row") {
+          spawnLaserBeam("row", r);
+          for (let col = 0; col < COLS; col++) {
+            const k = `${r},${col}`;
+            blastedSet.add(k);
+            if (!finalSet.has(k)) {
+              finalSet.add(k);
+              queue.push({ r, c: col });
+            }
+          }
+        } else if (tile.special === "col") {
+          spawnLaserBeam("col", c);
+          for (let row = 0; row < ROWS; row++) {
+            const k = `${row},${c}`;
+            blastedSet.add(k);
+            if (!finalSet.has(k)) {
+              finalSet.add(k);
+              queue.push({ r: row, c });
+            }
+          }
+        } else if (tile.special === "bomb") {
+          spawnShockwave(r, c);
+          triggerBoardShake();
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              const nr = r + dr;
+              const nc = c + dc;
+              if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                const k = `${nr},${nc}`;
+                blastedSet.add(k);
+                if (!finalSet.has(k)) {
+                  finalSet.add(k);
+                  queue.push({ r: nr, c: nc });
+                }
+              }
+            }
+          }
+        } else if (tile.special === "rainbow") {
+          spawnShockwave(r, c);
+          triggerBoardShake();
+          const targetIcon = tile.icon;
+          for (let row = 0; row < ROWS; row++) {
+            for (let col = 0; col < COLS; col++) {
+              if (grid[row][col] && grid[row][col].icon === targetIcon) {
+                const k = `${row},${col}`;
+                blastedSet.add(k);
+                if (!finalSet.has(k)) {
+                  finalSet.add(k);
+                  queue.push({ r: row, c: col });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return finalSet;
+    }
+
+    async function processTurnMatches(analysis, combo) {
+      const blasted = new Set();
+      const spawnMap = new Map();
+
+      analysis.specialsToSpawn.forEach((sp) => {
+        spawnMap.set(`${sp.r},${sp.c}`, sp);
+      });
+
+      const expanded = expandSpecialEffects(analysis.matchedSet, blasted);
+
+      spawnMap.forEach((_, key) => {
+        expanded.delete(key);
+      });
+
+      if (blasted.size > 0) {
+        renderBoard(blasted);
+        await sleep(200);
+      }
+
+      let popupAnchor = null;
+      expanded.forEach((key) => {
+        const [r, c] = key.split(",").map(Number);
+        if (!popupAnchor) popupAnchor = { r, c };
+        const color = ICON_COLORS[grid[r]?.[c]?.icon] || "#ffd166";
+        spawnCellParticles(r, c, color, 7);
+
+        const el = getCellEl(r, c);
+        if (el) el.classList.add("matched");
+      });
+
+      const totalCleared = expanded.size + spawnMap.size;
+      const spawnedRainbow = analysis.specialsToSpawn.some((s) => s.special === "rainbow");
+      const hasAnySpecial = blasted.size > 0 || analysis.specialsToSpawn.length > 0;
+      const gained = totalCleared * 10 * combo;
+
+      score += gained;
+      updateHUD();
+
+      if (popupAnchor) {
+        spawnScorePopup(popupAnchor.r, popupAnchor.c, gained, combo);
+      }
+
+      await triggerMatchVibration({
+        clearedCount: totalCleared,
+        combo,
+        hasSpecial: hasAnySpecial,
+        isRainbow: spawnedRainbow
+      });
+
+      await sleep(220);
+
+      expanded.forEach((key) => {
+        const [r, c] = key.split(",").map(Number);
+        grid[r][c] = null;
+      });
+
+      spawnMap.forEach((sp, key) => {
+        const [r, c] = key.split(",").map(Number);
+        grid[r][c] = createTile(sp.icon, sp.special);
+      });
+
+      dropAndRefill();
+      renderBoard();
+      await sleep(220);
+    }
+
+    async function eliminateAndDrop(cellsSet) {
+      cellsSet.forEach((key) => {
+        const [r, c] = key.split(",").map(Number);
+        const color = ICON_COLORS[grid[r]?.[c]?.icon] || "#ffd166";
+        spawnCellParticles(r, c, color, 6);
+
+        const el = getCellEl(r, c);
+        if (el) el.classList.add("matched");
+      });
+      await sleep(220);
+
+      cellsSet.forEach((key) => {
+        const [r, c] = key.split(",").map(Number);
+        grid[r][c] = null;
+      });
+
+      dropAndRefill();
+      renderBoard();
+      await sleep(220);
+    }
+
+    function wouldCauseImmediateMatch(r, c, icon) {
+      if (
+        c >= 2 &&
+        grid[r][c - 1]?.icon === icon &&
+        grid[r][c - 2]?.icon === icon
+      ) {
+        return true;
+      }
+      if (
+        r >= 2 &&
+        grid[r - 1][c]?.icon === icon &&
+        grid[r - 2][c]?.icon === icon
+      ) {
+        return true;
+      }
+      return false;
+    }
+
+    function pickSafeRefillIcon(r, c, preferredIcon = null) {
+      if (preferredIcon && !wouldCauseImmediateMatch(r, c, preferredIcon)) {
+        return preferredIcon;
+      }
+      const candidates = ICONS.filter((icon) => !wouldCauseImmediateMatch(r, c, icon));
+      if (candidates.length > 0) {
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+      return randomIcon();
+    }
+
+    function dropAndRefill() {
+      const cfg = getCurrentDifficultyConfig();
+      const speedFactor = getSpeedFactor();
+      const paceBoostActive = isComboPaceMove();
+      const boostTargets = new Map();
+      const effectiveBoostChance = Math.min(0.96, cfg.boostChance + speedFactor * 0.25);
+      const maxClusters = cfg.clustersPerWave + (speedFactor >= 0.7 ? 1 : 0);
+
+      for (let c = 0; c < COLS; c++) {
+        let writeRow = ROWS - 1;
+        for (let r = ROWS - 1; r >= 0; r--) {
+          if (grid[r][c] !== null) {
+            grid[writeRow][c] = grid[r][c];
+            if (writeRow !== r) grid[r][c] = null;
+            writeRow--;
+          }
+        }
+
+        if (paceBoostActive && writeRow >= 1 && boostTargets.size < maxClusters * 2) {
+          if (Math.random() < effectiveBoostChance) {
+            const comboIcon = randomIcon();
+            boostTargets.set(`${writeRow},${c}`, comboIcon);
+            boostTargets.set(`${writeRow - 1},${c}`, comboIcon);
+          }
+        }
+
+        while (writeRow >= 0) {
+          const preferred = boostTargets.get(`${writeRow},${c}`) || null;
+          const chosenIcon = pickSafeRefillIcon(writeRow, c, preferred);
+          grid[writeRow][c] = createTile(chosenIcon, null);
+          writeRow--;
+        }
+      }
+    }
+
+    async function resolveCascades(startCombo) {
+      let combo = startCombo;
+      while (true) {
+        const nextAnalysis = analyzeMatches(null);
+        if (nextAnalysis.matchedSet.size === 0) break;
+        await processTurnMatches(nextAnalysis, combo);
+        combo++;
+      }
+    }
+
+    initGame();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>网页打砖块（直连 Game Mode 局域网接口版）</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1b2238, #0d101b);
+      color: #f4f6fb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      padding: 16px;
+    }
+
+    .game-wrapper {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lan-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .lan-bar input,
+    .lan-bar select {
+      background: rgba(13, 16, 27, 0.85);
+      color: #f4f6fb;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .lan-bar input.ip-input {
+      width: 126px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .lan-bar input.port-input {
+      width: 66px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .lan-bar button.mini-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: rgba(79, 140, 255, 0.25);
+      color: #dbeafe;
+      border: 1px solid rgba(79, 140, 255, 0.45);
+    }
+
+    .lan-status {
+      margin-left: auto;
+      color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #9aa5c4;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #b7c2df;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(123, 97, 255, 0.22);
+      color: #ddd6fe;
+      font-weight: 600;
+    }
+
+    .pill.active {
+      background: rgba(250, 204, 21, 0.25);
+      color: #fde047;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      background: #121726;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 15, 26, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay h1 {
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    .overlay p {
+      font-size: 14px;
+      color: #c5cde3;
+      line-height: 1.65;
+      max-width: 360px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f8cff, #7b61ff);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #eef2ff;
+    }
+
+    .log-panel {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #9aa5c4;
+    }
+
+    .log-header code {
+      color: #93c5fd;
+    }
+
+    .log-list {
+      list-style: none;
+      max-height: 176px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      color: #d6deef;
+    }
+
+    .log-item:first-child {
+      background: rgba(79, 140, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .log-empty {
+      color: #7c87a6;
+      padding: 6px 4px;
+    }
+
+    .log-meta {
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper">
+    <div class="lan-bar">
+      <select id="lanProtocol" title="传输协议">
+        <option value="http" selected>HTTP</option>
+        <option value="https">HTTPS (*.lovense.club)</option>
+      </select>
+      <input id="lanIp" class="ip-input" type="text" placeholder="Game Mode IP" value="192.168.1.100" />
+      <input id="lanPort" class="port-input" type="text" placeholder="端口" value="20010" />
+      <button id="testLanBtn" class="mini-btn" type="button">测试发包</button>
+      <span id="lanStatus" class="lan-status">未测试</span>
+    </div>
+
+    <div class="hud">
+      <div class="stat">
+        <span class="stat-label">得分</span>
+        <span class="stat-value" id="score">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">连击</span>
+        <span class="stat-value" id="combo">0x</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">2.5s破砖</span>
+        <span class="stat-value" id="burstRate">0块</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">强度/时长</span>
+        <span class="stat-value" id="intensity">0/20 · 0s</span>
+      </div>
+    </div>
+
+    <div class="sub-bar">
+      <span>生命：<strong id="lives">3</strong> · 球数：<strong id="ballCount">1</strong>（无上限）</span>
+      <span class="pill" id="frenzyBadge">狂热：未激活</span>
+    </div>
+
+    <div class="canvas-box">
+      <canvas id="gameCanvas" width="480" height="600"></canvas>
+
+      <div class="overlay" id="overlay">
+        <h1 id="overlayTitle">霓虹打砖块 · 局域网直连版</h1>
+        <p id="overlayDesc">
+          填写手机 Lovense Remote Game Mode 的局域网 IP 与端口即可直接发送指令；保留 3/5 分裂、狂热 3.5s 与漏球降级惩罚。
+        </p>
+        <div class="btn-row">
+          <button class="btn-primary" id="startBtn">开始游戏</button>
+          <button class="btn-secondary hidden" id="resumeBtn">继续游戏</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-panel">
+      <div class="log-header">
+        <span>互动钩子日志：<code>onToyTrigger</code></span>
+        <span id="logCount">0 / 10 条</span>
+      </div>
+      <ul class="log-list" id="logList">
+        <li class="log-empty">暂无互动事件，开始游戏后将显示最近 10 条记录</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const lanProtocolEl = document.getElementById("lanProtocol");
+    const lanIpEl = document.getElementById("lanIp");
+    const lanPortEl = document.getElementById("lanPort");
+    const testLanBtn = document.getElementById("testLanBtn");
+    const lanStatusEl = document.getElementById("lanStatus");
+
+    const scoreEl = document.getElementById("score");
+    const comboEl = document.getElementById("combo");
+    const burstRateEl = document.getElementById("burstRate");
+    const intensityEl = document.getElementById("intensity");
+    const livesEl = document.getElementById("lives");
+    const ballCountEl = document.getElementById("ballCount");
+    const frenzyBadge = document.getElementById("frenzyBadge");
+
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlayDesc = document.getElementById("overlayDesc");
+    const startBtn = document.getElementById("startBtn");
+    const resumeBtn = document.getElementById("resumeBtn");
+    const logList = document.getElementById("logList");
+    const logCount = document.getElementById("logCount");
+
+    const MAX_LOGS = 10;
+    const toyLogs = [];
+    const BURST_WINDOW_MS = 2500;
+    const MAX_DURATION_SEC = 1.6;
+    const MIN_SEND_INTERVAL_MS = 130; // 节流间隔，避免高频破砖请求过密
+
+    let lastSendTime = 0;
+    let stopTimeoutId = null;
+
+    function getGameModeEndpoint() {
+      const protocol = lanProtocolEl.value;
+      const rawIp = lanIpEl.value.trim();
+      const rawPort = lanPortEl.value.trim() || (protocol === "https" ? "30010" : "20010");
+      if (!rawIp) return null;
+
+      if (protocol === "https") {
+        const dashedIp = rawIp.replace(/\./g, "-");
+        return `https://${dashedIp}.lovense.club:${rawPort}/command`;
+      }
+      return `http://${rawIp}:${rawPort}/command`;
+    }
+
+    function toLovenseCommandBody(intensity, durationSec) {
+      if (intensity <= 0 || durationSec <= 0) {
+        return {
+          command: "Function",
+          action: "Stop",
+          timeSec: 0,
+          stopPrevious: 1,
+          apiVer: 1
+        };
+      }
+      return {
+        command: "Function",
+        action: `Vibrate:${intensity}`,
+        timeSec: Math.max(1, Math.ceil(durationSec)),
+        stopPrevious: 1,
+        apiVer: 1
+      };
+    }
+
+    async function sendGameModeCommand(intensity, durationSec, isManualTest = false) {
+      const endpoint = getGameModeEndpoint();
+      if (!endpoint) {
+        lanStatusEl.textContent = "请先填 IP";
+        return;
+      }
+
+      const body = toLovenseCommandBody(intensity, durationSec);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 1200);
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+
+        if (res.ok) {
+          lanStatusEl.textContent = isManualTest ? `测试成功 (${body.action})` : `已发送 (${body.action})`;
+        } else {
+          lanStatusEl.textContent = `HTTP ${res.status}`;
+        }
+      } catch (err) {
+        lanStatusEl.textContent = err.name === "AbortError" ? "连接超时" : "无法连接";
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function formatTime(date = new Date()) {
+      return date.toTimeString().slice(0, 8);
+    }
+
+    function renderLogs() {
+      logCount.textContent = `${toyLogs.length} / ${MAX_LOGS} 条`;
+      if (toyLogs.length === 0) {
+        logList.innerHTML = `<li class="log-empty">暂无互动事件，开始游戏后将显示最近 10 条记录</li>`;
+        return;
+      }
+
+      logList.innerHTML = toyLogs
+        .map(
+          (item) => `
+            <li class="log-item">
+              <span>[${item.time}] ${item.event}</span>
+              <span class="log-meta">强度 ${item.intensity}/20 · ${item.duration.toFixed(1)}s</span>
+            </li>
+          `
+        )
+        .join("");
+    }
+
+    /**
+     * 互动事件钩子：直接发送至 Game Mode 局域网接口
+     * @param {{ event: string, intensity: number, duration: number, pattern?: string }} payload
+     */
+    function onToyTrigger(payload) {
+      const clampedIntensity = Math.max(0, Math.min(20, Math.round(payload.intensity)));
+      const clampedDuration = Math.max(0, Math.min(MAX_DURATION_SEC, Number(Number(payload.duration).toFixed(1))));
+      intensityEl.textContent = `${clampedIntensity}/20 · ${clampedDuration.toFixed(1)}s`;
+
+      toyLogs.unshift({
+        time: formatTime(),
+        event: payload.event,
+        intensity: clampedIntensity,
+        duration: clampedDuration,
+        pattern: payload.pattern || "default"
+      });
+
+      if (toyLogs.length > MAX_LOGS) {
+        toyLogs.length = MAX_LOGS;
+      }
+
+      renderLogs();
+
+      const now = Date.now();
+      const isStopOrReset =
+        clampedIntensity === 0 ||
+        clampedDuration === 0 ||
+        payload.event === "wave_lost" ||
+        payload.event === "game_pause" ||
+        payload.event === "game_over";
+
+      if (!isStopOrReset && now - lastSendTime < MIN_SEND_INTERVAL_MS) {
+        return;
+      }
+      lastSendTime = now;
+
+      if (stopTimeoutId) {
+        clearTimeout(stopTimeoutId);
+        stopTimeoutId = null;
+      }
+
+      sendGameModeCommand(clampedIntensity, clampedDuration, false);
+
+      if (clampedIntensity > 0 && clampedDuration > 0) {
+        stopTimeoutId = setTimeout(() => {
+          sendGameModeCommand(0, 0, false);
+        }, clampedDuration * 1000);
+      }
+    }
+
+    testLanBtn.addEventListener("click", () => {
+      sendGameModeCommand(8, 1, true);
+      setTimeout(() => sendGameModeCommand(0, 0, false), 1000);
+    });
+
+    const ROW_COLORS = ["#ff5c8a", "#ff8e53", "#ffd166", "#06d6a0", "#4ea8de", "#a78bfa", "#38bdf8", "#f472b6", "#34d399", "#fbbf24"];
+    const ROWS = 10;
+    const COLS = 22;
+
+    const BALL_RADIUS = 4.0;
+    const INITIAL_SPEED = 1.95;
+    const MAX_BALL_SPEED = 2.75;
+
+    const DEFAULT_PADDLE_WIDTH = 160;
+    const DROP_CHANCE = 0.42;
+
+    const POWERUP_SPECS = {
+      frenzy: { label: "⚡狂热3.5s", color: "#facc15", durationMs: 3500 },
+      split3: { label: "🔮分裂3", color: "#c084fc", splitCount: 3 },
+      split5: { label: "🔮分裂5", color: "#a855f7", splitCount: 5 }
+    };
+
+    let state = {
+      running: false,
+      paused: false,
+      score: 0,
+      combo: 0,
+      lives: 3,
+      hitTimestamps: [],
+      frenzyUntil: 0,
+      paddle: { width: DEFAULT_PADDLE_WIDTH, height: 14, x: (480 - DEFAULT_PADDLE_WIDTH) / 2, y: 556, speed: 6.2 },
+      balls: [],
+      bricks: [],
+      powerups: [],
+      particles: [],
+      keys: { left: false, right: false }
+    };
+
+    function createBall(x, y, vx, vy) {
+      return { x, y, radius: BALL_RADIUS, vx, vy };
+    }
+
+    function createBricks() {
+      const bricks = [];
+      const padding = 3;
+      const offsetTop = 44;
+      const offsetLeft = 14;
+      const usableWidth = canvas.width - offsetLeft * 2 - padding * (COLS - 1);
+      const brickWidth = usableWidth / COLS;
+      const brickHeight = 10;
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          bricks.push({
+            x: offsetLeft + c * (brickWidth + padding),
+            y: offsetTop + r * (brickHeight + padding),
+            width: brickWidth,
+            height: brickHeight,
+            color: ROW_COLORS[r % ROW_COLORS.length],
+            points: (ROWS - r) * 10,
+            alive: true
+          });
+        }
+      }
+      return bricks;
+    }
+
+    function resetBallsOnPaddle() {
+      const angle = -Math.PI / 2 + (Math.random() * 0.34 - 0.17);
+      let vx = Math.cos(angle) * INITIAL_SPEED;
+      let vy = Math.sin(angle) * INITIAL_SPEED;
+      if (vy > -1.15) vy = -1.45;
+
+      state.balls = [
+        createBall(
+          state.paddle.x + state.paddle.width / 2,
+          state.paddle.y - BALL_RADIUS - 1,
+          vx,
+          vy
+        )
+      ];
+    }
+
+    function getRecentHitCount(now = Date.now()) {
+      state.hitTimestamps = state.hitTimestamps.filter((ts) => now - ts <= BURST_WINDOW_MS);
+      return state.hitTimestamps.length;
+    }
+
+    function updateHud(now = Date.now()) {
+      const recentHits = getRecentHitCount(now);
+      const frenzyActive = now < state.frenzyUntil;
+
+      scoreEl.textContent = state.score;
+      comboEl.textContent = `${state.combo}x`;
+      burstRateEl.textContent = `${recentHits}块`;
+      livesEl.textContent = state.lives;
+      ballCountEl.textContent = state.balls.length;
+
+      if (frenzyActive) {
+        const sec = ((state.frenzyUntil - now) / 1000).toFixed(1);
+        frenzyBadge.textContent = `⚡狂热 ${sec}s`;
+        frenzyBadge.classList.add("active");
+      } else {
+        frenzyBadge.textContent = "狂热：未激活";
+        frenzyBadge.classList.remove("active");
+      }
+    }
+
+    function startNewGame() {
+      const now = Date.now();
+      state.score = 0;
+      state.combo = 0;
+      state.lives = 3;
+      state.hitTimestamps = [];
+      state.frenzyUntil = 0;
+      state.paddle.width = DEFAULT_PADDLE_WIDTH;
+      state.paddle.x = (canvas.width - state.paddle.width) / 2;
+      state.bricks = createBricks();
+      state.powerups = [];
+      state.particles = [];
+      state.running = true;
+      state.paused = false;
+      resetBallsOnPaddle();
+      updateHud(now);
+      onToyTrigger({ event: "game_start", intensity: 4, duration: 0.4, pattern: "pulse" });
+      overlay.classList.add("hidden");
+      resumeBtn.classList.add("hidden");
+    }
+
+    function togglePause() {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      if (state.paused) {
+        overlayTitle.textContent = "已暂停";
+        overlayDesc.textContent = "点击“继续游戏”或按 Space 回到战局。";
+        startBtn.textContent = "重新开始";
+        resumeBtn.classList.remove("hidden");
+        overlay.classList.remove("hidden");
+        onToyTrigger({ event: "game_pause", intensity: 0, duration: 0 });
+      } else {
+        overlay.classList.add("hidden");
+      }
+    }
+
+    function endGame(won) {
+      state.running = false;
+      state.paused = false;
+      overlayTitle.textContent = won ? "全部清空！通关！" : "游戏结束";
+      overlayDesc.textContent = won
+        ? `太棒了，你清除了所有砖块！最终得分：${state.score}`
+        : `所有小球都掉落了，最终得分：${state.score}。`;
+      startBtn.textContent = "再来一局";
+      resumeBtn.classList.add("hidden");
+      overlay.classList.remove("hidden");
+      onToyTrigger({
+        event: won ? "stage_clear" : "game_over",
+        intensity: won ? 18 : 0,
+        duration: won ? 1.5 : 0
+      });
+    }
+
+    function spawnParticles(x, y, color, count = 6) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const speed = 0.65 + Math.random() * 1.15;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 18,
+          color
+        });
+      }
+    }
+
+    function maybeSpawnPowerup(x, y) {
+      if (state.powerups.length >= 6 || Math.random() > DROP_CHANCE) return;
+
+      const pool = ["frenzy", "split3", "split5"];
+      const type = pool[Math.floor(Math.random() * pool.length)];
+      state.powerups.push({
+        type,
+        x,
+        y,
+        width: 62,
+        height: 19,
+        vy: 1.55
+      });
+    }
+
+    function spawnSplitBalls(addCount) {
+      const anchor = state.balls[0] || {
+        x: state.paddle.x + state.paddle.width / 2,
+        y: state.paddle.y - 12,
+        vx: 1.2,
+        vy: -1.55
+      };
+
+      const speed = Math.min(MAX_BALL_SPEED, Math.max(INITIAL_SPEED, Math.hypot(anchor.vx, anchor.vy)));
+      for (let i = 0; i < addCount; i++) {
+        const ratio = addCount === 1 ? 0 : (i / (addCount - 1)) * 2 - 1;
+        const spreadAngle = -Math.PI / 2 + ratio * (Math.PI / 2.5);
+        state.balls.push(
+          createBall(
+            anchor.x,
+            anchor.y,
+            Math.cos(spreadAngle) * speed,
+            Math.sin(spreadAngle) * speed
+          )
+        );
+      }
+    }
+
+    function applyPowerup(type, now = Date.now()) {
+      if (type === "frenzy") {
+        state.frenzyUntil = now + POWERUP_SPECS.frenzy.durationMs;
+        onToyTrigger({ event: "powerup_frenzy_3.5s", intensity: 12, duration: 0.8, pattern: "wave" });
+      } else if (type === "split3" || type === "split5") {
+        const count = POWERUP_SPECS[type].splitCount;
+        spawnSplitBalls(count);
+        onToyTrigger({
+          event: `powerup_split_+${count}`,
+          intensity: count === 5 ? 12 : 9,
+          duration: count === 5 ? 0.8 : 0.6,
+          pattern: "pulse"
+        });
+      }
+    }
+
+    function handleBrickBroken(brick, now) {
+      brick.alive = false;
+      state.combo += 1;
+      state.hitTimestamps.push(now);
+
+      const recentHits = getRecentHitCount(now);
+      const frenzyActive = now < state.frenzyUntil;
+
+      const scoreMultiplier = (1 + Math.floor(state.combo / 3) * 0.5) * (frenzyActive ? 1.5 : 1);
+      state.score += Math.round(brick.points * scoreMultiplier);
+
+      spawnParticles(brick.x + brick.width / 2, brick.y + brick.height / 2, brick.color, frenzyActive ? 9 : 6);
+      maybeSpawnPowerup(brick.x + brick.width / 2, brick.y + brick.height / 2);
+
+      const effectiveBurst = recentHits + (frenzyActive ? 2 : 0);
+      const intensity = Math.min(20, 4 + effectiveBurst * 2.5);
+      const duration = Math.min(
+        MAX_DURATION_SEC,
+        0.25 + Math.max(0, effectiveBurst - 1) * 0.18
+      );
+
+      const isHighBurst = effectiveBurst >= 4 || intensity >= 15;
+      onToyTrigger({
+        event: isHighBurst ? `burst_x${recentHits}` : "brick_break",
+        intensity,
+        duration,
+        pattern: isHighBurst ? "high_sustained" : "pulse"
+      });
+    }
+
+    function update() {
+      if (!state.running || state.paused) return;
+      const now = Date.now();
+
+      if (state.keys.left) state.paddle.x -= state.paddle.speed;
+      if (state.keys.right) state.paddle.x += state.paddle.speed;
+      state.paddle.x = Math.max(0, Math.min(canvas.width - state.paddle.width, state.paddle.x));
+
+      state.powerups = state.powerups.filter((item) => {
+        item.y += item.vy;
+        const p = state.paddle;
+        const caught =
+          item.y + item.height >= p.y &&
+          item.y <= p.y + p.height &&
+          item.x + item.width / 2 >= p.x &&
+          item.x - item.width / 2 <= p.x + p.width;
+
+        if (caught) {
+          applyPowerup(item.type, now);
+          return false;
+        }
+        return item.y - item.height <= canvas.height;
+      });
+
+      const survivingBalls = [];
+      let droppedCount = 0;
+
+      for (const ball of state.balls) {
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        if (ball.x - ball.radius < 0) {
+          ball.x = ball.radius;
+          ball.vx = Math.abs(ball.vx);
+        } else if (ball.x + ball.radius > canvas.width) {
+          ball.x = canvas.width - ball.radius;
+          ball.vx = -Math.abs(ball.vx);
+        }
+
+        if (ball.y - ball.radius < 0) {
+          ball.y = ball.radius;
+          ball.vy = Math.abs(ball.vy);
+        }
+
+        const p = state.paddle;
+        if (
+          ball.vy > 0 &&
+          ball.y + ball.radius >= p.y &&
+          ball.y - ball.radius <= p.y + p.height &&
+          ball.x >= p.x - ball.radius &&
+          ball.x <= p.x + p.width + ball.radius
+        ) {
+          const hitPos = (ball.x - (p.x + p.width / 2)) / (p.width / 2);
+          const clampedHit = Math.max(-0.7, Math.min(0.7, hitPos));
+          const currentSpeed = Math.hypot(ball.vx, ball.vy);
+          const nextSpeed = Math.min(MAX_BALL_SPEED, currentSpeed * 1.005);
+          const bounceAngle = -Math.PI / 2 + clampedHit * (Math.PI / 3.8);
+          ball.vx = Math.cos(bounceAngle) * nextSpeed;
+          ball.vy = Math.sin(bounceAngle) * nextSpeed;
+          ball.y = p.y - ball.radius - 0.5;
+        }
+
+        for (const brick of state.bricks) {
+          if (!brick.alive) continue;
+          if (
+            ball.x + ball.radius > brick.x &&
+            ball.x - ball.radius < brick.x + brick.width &&
+            ball.y + ball.radius > brick.y &&
+            ball.y - ball.radius < brick.y + brick.height
+          ) {
+            handleBrickBroken(brick, now);
+
+            const overlapLeft = ball.x + ball.radius - brick.x;
+            const overlapRight = brick.x + brick.width - (ball.x - ball.radius);
+            const overlapTop = ball.y + ball.radius - brick.y;
+            const overlapBottom = brick.y + brick.height - (ball.y - ball.radius);
+            const minOverlapX = Math.min(overlapLeft, overlapRight);
+            const minOverlapY = Math.min(overlapTop, overlapBottom);
+
+            if (minOverlapX < minOverlapY) {
+              ball.vx = -ball.vx;
+            } else {
+              ball.vy = -ball.vy;
+            }
+            break;
+          }
+        }
+
+        if (ball.y - ball.radius <= canvas.height) {
+          survivingBalls.push(ball);
+        } else {
+          droppedCount += 1;
+        }
+      }
+
+      state.balls = survivingBalls;
+
+      if (droppedCount > 0) {
+        state.combo = 0;
+        state.hitTimestamps = [];
+        state.score = Math.max(0, state.score - droppedCount * 25);
+
+        if (state.balls.length > 0) {
+          const reducedIntensity = Math.max(1, 5 - droppedCount);
+          const reducedDuration = Math.max(0.2, 0.35 - (droppedCount - 1) * 0.1);
+          onToyTrigger({
+            event: `ball_miss_x${droppedCount}`,
+            intensity: reducedIntensity,
+            duration: reducedDuration,
+            pattern: "downgrade"
+          });
+        } else {
+          state.lives -= 1;
+          onToyTrigger({
+            event: "wave_lost",
+            intensity: 0,
+            duration: 0,
+            pattern: "stop"
+          });
+
+          if (state.lives <= 0) {
+            updateHud(now);
+            endGame(false);
+            return;
+          }
+          resetBallsOnPaddle();
+        }
+      }
+
+      const remainingBricks = state.bricks.filter((b) => b.alive).length;
+      if (remainingBricks === 0) {
+        updateHud(now);
+        endGame(true);
+        return;
+      }
+
+      state.particles = state.particles.filter((pt) => {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= 1;
+        return pt.life > 0;
+      });
+
+      updateHud(now);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (const brick of state.bricks) {
+        if (!brick.alive) continue;
+        ctx.fillStyle = brick.color;
+        ctx.beginPath();
+        ctx.roundRect(brick.x, brick.y, brick.width, brick.height, 2);
+        ctx.fill();
+      }
+
+      for (const item of state.powerups) {
+        const spec = POWERUP_SPECS[item.type];
+        ctx.fillStyle = spec.color;
+        ctx.beginPath();
+        ctx.roundRect(item.x - item.width / 2, item.y, item.width, item.height, 6);
+        ctx.fill();
+
+        ctx.fillStyle = "#0d101b";
+        ctx.font = "bold 10.5px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(spec.label, item.x, item.y + item.height / 2 + 0.5);
+      }
+
+      for (const pt of state.particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / 18);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2.0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      const p = state.paddle;
+      const paddleGrad = ctx.createLinearGradient(p.x, p.y, p.x + p.width, p.y);
+      paddleGrad.addColorStop(0, "#5ce1e6");
+      paddleGrad.addColorStop(1, "#7b61ff");
+      ctx.fillStyle = paddleGrad;
+      ctx.beginPath();
+      ctx.roundRect(p.x, p.y, p.width, p.height, 7);
+      ctx.fill();
+
+      for (const ball of state.balls) {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    function movePaddleByClientX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const targetX = (clientX - rect.left) * scaleX - state.paddle.width / 2;
+      state.paddle.x = Math.max(0, Math.min(canvas.width - state.paddle.width, targetX));
+    }
+
+    canvas.addEventListener("mousemove", (e) => {
+      if (state.running && !state.paused) movePaddleByClientX(e.clientX);
+    });
+
+    canvas.addEventListener("touchmove", (e) => {
+      if (state.running && !state.paused && e.touches[0]) {
+        movePaddleByClientX(e.touches[0].clientX);
+      }
+    }, { passive: true });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") state.keys.left = true;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") state.keys.right = true;
+      if (e.code === "Space") {
+        e.preventDefault();
+        togglePause();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") state.keys.left = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") state.keys.right = false;
+    });
+
+    startBtn.addEventListener("click", startNewGame);
+    resumeBtn.addEventListener("click", togglePause);
+
+    state.bricks = createBricks();
+    renderLogs();
+    draw();
+    loop();
+  </script>
+</body>
+</html>
