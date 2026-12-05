@@ -801,14 +801,19 @@
       const response = await fetch(url, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "X-platform": "Match 3"
         },
         body: JSON.stringify(payload)
       });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
-      return response.json();
+      const data = await response.json();
+      if (data && data.code && Number(data.code) !== 200) {
+        throw new Error(data.message || `Game Mode 返回错误码 ${data.code}`);
+      }
+      return data;
     }
 
     async function testLovenseConnection() {
