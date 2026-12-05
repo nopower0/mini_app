@@ -32,6 +32,15 @@
       gap: 10px;
     }
 
+    .game-wrapper.mobile-simulation {
+      max-width: 390px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      background: rgba(13, 16, 27, 0.9);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
     .lan-bar {
       display: flex;
       align-items: center;
@@ -60,6 +69,16 @@
       align-items: center;
       gap: 4px;
       color: #d6deef;
+    }
+
+    .lan-bar label.mobile-simulation-toggle {
+      margin-left: auto;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .mobile-simulation-toggle input {
+      accent-color: #7b61ff;
     }
 
     .lan-bar select.protocol-select {
@@ -300,6 +319,10 @@
         端口:
         <input id="lanPort" class="port-input" type="text" placeholder="端口" value="20010" />
       </label>
+      <label class="mobile-simulation-toggle" title="窄屏预览；游戏物理按手机常见的 60Hz 固定步进运行">
+        <input id="mobileSimulationToggle" type="checkbox" />
+        手机模拟
+      </label>
       <button id="testLanBtn" class="mini-btn" type="button">测试发包</button>
       <span id="lanStatus" class="lan-status">未测试</span>
     </div>
@@ -363,6 +386,8 @@
     const lanPortEl = document.getElementById("lanPort");
     const testLanBtn = document.getElementById("testLanBtn");
     const lanStatusEl = document.getElementById("lanStatus");
+    const mobileSimulationToggleEl = document.getElementById("mobileSimulationToggle");
+    const gameWrapperEl = document.querySelector(".game-wrapper");
 
     const scoreEl = document.getElementById("score");
     const comboEl = document.getElementById("combo");
@@ -533,10 +558,14 @@
     const ROW_COLORS = ["#ff5c8a", "#ff8e53", "#ffd166", "#06d6a0", "#4ea8de", "#a78bfa", "#38bdf8", "#f472b6", "#34d399", "#fbbf24"];
     const ROWS = 10;
     const COLS = 22;
+    const SIMULATION_STEP_MS = 1000 / 60;
+    const MAX_FRAME_DELTA_MS = 100;
 
     const BALL_RADIUS = 4.0;
-    const INITIAL_SPEED = 1.95;
-    const MAX_BALL_SPEED = 2.75;
+    const GAME_SPEED_MULTIPLIER = 2.3;
+    const INITIAL_SPEED = 1.95 * GAME_SPEED_MULTIPLIER;
+    const MAX_BALL_SPEED = 2.75 * GAME_SPEED_MULTIPLIER;
+    const POWERUP_FALL_SPEED = 1.55 * GAME_SPEED_MULTIPLIER;
 
     const DEFAULT_PADDLE_WIDTH = 160;
     const DROP_CHANCE = 0.42;
@@ -562,6 +591,9 @@
       particles: [],
       keys: { left: false, right: false }
     };
+
+    let previousFrameTime = null;
+    let simulationAccumulator = 0;
 
     function createBall(x, y, vx, vy) {
       return { x, y, radius: BALL_RADIUS, vx, vy };
@@ -712,7 +744,7 @@
         y,
         width: 62,
         height: 19,
-        vy: 1.55
+        vy: POWERUP_FALL_SPEED
       });
     }
 
@@ -982,8 +1014,19 @@
       }
     }
 
-    function loop() {
-      update();
+    function loop(timestamp) {
+      if (previousFrameTime === null) {
+        previousFrameTime = timestamp;
+      }
+      const elapsed = Math.min(timestamp - previousFrameTime, MAX_FRAME_DELTA_MS);
+      previousFrameTime = timestamp;
+      simulationAccumulator += elapsed;
+
+      while (simulationAccumulator + 0.001 >= SIMULATION_STEP_MS) {
+        update();
+        simulationAccumulator = Math.max(0, simulationAccumulator - SIMULATION_STEP_MS);
+      }
+
       draw();
       requestAnimationFrame(loop);
     }
@@ -1005,6 +1048,10 @@
       }
     }, { passive: true });
 
+    mobileSimulationToggleEl.addEventListener("change", () => {
+      gameWrapperEl.classList.toggle("mobile-simulation", mobileSimulationToggleEl.checked);
+    });
+
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") state.keys.left = true;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") state.keys.right = true;
@@ -1025,7 +1072,7 @@
     state.bricks = createBricks();
     renderLogs();
     draw();
-    loop();
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
