@@ -811,7 +811,8 @@
       }
       const data = await response.json();
       if (data && data.code && Number(data.code) !== 200) {
-        throw new Error(data.message || `Game Mode 返回错误码 ${data.code}`);
+        const details = JSON.stringify(data).slice(0, 400);
+        throw new Error(`Game Mode 返回错误码 ${data.code}。响应：${details}`);
       }
       return data;
     }

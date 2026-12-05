@@ -319,8 +319,8 @@
       <label>
         协议:
         <select id="lanProtocol" class="protocol-select" title="传输协议">
-          <option value="http" selected>HTTP</option>
-          <option value="https">HTTPS (*.lovense.club)</option>
+          <option value="http">HTTP</option>
+          <option value="https" selected>HTTPS (*.lovense.club)</option>
         </select>
       </label>
       <label>
@@ -329,7 +329,7 @@
       </label>
       <label>
         端口:
-        <input id="lanPort" class="port-input" type="text" placeholder="端口" value="20010" />
+        <input id="lanPort" class="port-input" type="text" placeholder="端口" value="30010" />
       </label>
       <label class="mobile-simulation-toggle" title="窄屏预览；游戏物理按手机常见的 60Hz 固定步进运行">
         <input id="mobileSimulationToggle" type="checkbox" />
@@ -433,8 +433,10 @@
       if (!rawIp) return null;
 
       if (protocol === "https") {
-        const dashedIp = rawIp.replace(/\./g, "-");
-        return `https://${dashedIp}.lovense.club:${rawPort}/command`;
+        const endpointHost = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(rawIp)
+          ? `${rawIp.replace(/\./g, "-")}.lovense.club`
+          : rawIp;
+        return `https://${endpointHost}:${rawPort}/command`;
       }
       return `http://${rawIp}:${rawPort}/command`;
     }
@@ -472,22 +474,40 @@
       try {
         const res = await fetch(endpoint, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "X-platform": "Breakout"
+          },
           body: JSON.stringify(body),
           signal: controller.signal
         });
-
-        if (res.ok) {
-          lanStatusEl.textContent = isManualTest ? `测试成功 (${body.action})` : `已发送 (${body.action})`;
-        } else {
-          lanStatusEl.textContent = `HTTP ${res.status}`;
+        const responseText = await res.text();
+        if (!res.ok) {
+          const details = responseText.trim().slice(0, 240);
+          throw new Error(`HTTP ${res.status}${details ? `：${details}` : ""}`);
         }
+        const data = JSON.parse(responseText);
+        if (data && data.code && Number(data.code) !== 200) {
+          const details = JSON.stringify(data).slice(0, 400);
+          throw new Error(`Game Mode 返回错误码 ${data.code}。响应：${details}`);
+        }
+        lanStatusEl.textContent = isManualTest ? `测试成功 (${body.action})` : `已发送 (${body.action})`;
       } catch (err) {
-        lanStatusEl.textContent = err.name === "AbortError" ? "连接超时" : "无法连接";
+        if (err.name === "AbortError") {
+          lanStatusEl.textContent = "连接超时";
+        } else if (err instanceof TypeError) {
+          lanStatusEl.textContent = "无法连接";
+        } else {
+          lanStatusEl.textContent = `发送失败：${err instanceof Error ? err.message : String(err)}`;
+        }
       } finally {
         clearTimeout(timer);
       }
     }
+
+    lanProtocolEl.addEventListener("change", () => {
+      lanPortEl.value = lanProtocolEl.value === "https" ? "30010" : "20010";
+    });
 
     function formatTime(date = new Date()) {
       return date.toTimeString().slice(0, 8);
