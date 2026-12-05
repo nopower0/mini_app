@@ -523,7 +523,7 @@
       协议:
       <select id="lovenseProtocol">
         <option value="http">HTTP</option>
-        <option value="https">HTTPS</option>
+        <option value="https" selected>HTTPS</option>
       </select>
     </label>
     <label>
@@ -532,7 +532,7 @@
     </label>
     <label>
       端口:
-      <input type="text" id="lovensePort" value="20010" placeholder="端口" />
+      <input type="text" id="lovensePort" value="30010" placeholder="端口" />
     </label>
     <label>
       难度:
@@ -557,7 +557,7 @@
     <button type="button" class="mini-btn" onclick="testLovenseConnection()">测试连接</button>
     <button type="button" class="mini-btn" onclick="sendStopCommand()">停止</button>
     <span class="status-text" id="lovenseStatus">未连接</span>
-    <div class="lovense-help">GitHub Pages 上请选择 HTTPS，并填写 Lovense Remote Game Mode 显示的 IP（不要填 127.0.0.1）；HTTPS 会自动转换为 Lovense 安全域名。</div>
+    <div class="lovense-help">优先使用 HTTPS（通常端口 30010），填写 Lovense Remote Game Mode 显示的 IP；HTTPS 会自动转换为 Lovense 安全域名。HTTP 为旧式连接方式，返回 401 时请改用 HTTPS。</div>
     <div class="vib-log-box show" id="vibLogBox"></div>
   </div>
 
@@ -776,7 +776,7 @@
     function getLovenseBaseUrl() {
       const protocol = lovenseProtocolEl.value;
       const host = lovenseHostEl.value.trim();
-      const port = lovensePortEl.value.trim() || "20010";
+      const port = lovensePortEl.value.trim() || (protocol === "https" ? "30010" : "20010");
       if (!host) {
         throw new Error("请填写 Lovense Remote Game Mode 显示的 IP");
       }
@@ -819,7 +819,7 @@
     async function testLovenseConnection() {
       try {
         setLovenseStatus("连接中...");
-        const data = await postLovenseCommand({ command: "GetToys", apiVer: 1 });
+        const data = await postLovenseCommand({ command: "GetToys" });
         isLovenseConnected = true;
         const rawToys = data?.data?.toys || data?.toys || null;
         if (rawToys && typeof rawToys === "object") {
