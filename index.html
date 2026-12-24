@@ -121,6 +121,106 @@
       line-height: 1.8;
     }
 
+    .games {
+      display: grid;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .game-card {
+      position: relative;
+      display: flex;
+      min-height: 270px;
+      flex-direction: column;
+      align-items: flex-start;
+      overflow: hidden;
+      padding: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+      text-decoration: none;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+      --accent: rgba(74, 222, 128, 0.7);
+      --glow: #22c55e;
+    }
+
+    .game-card::after {
+      position: absolute;
+      right: -44px;
+      bottom: -72px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: var(--glow);
+      content: "";
+      filter: blur(2px);
+      opacity: 0.12;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035));
+    }
+
+    .game-card:hover::after {
+      transform: scale(1.15);
+      opacity: 0.2;
+    }
+
+    .game-card:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .game-icon {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      margin-bottom: 25px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 17px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 30px;
+    }
+
+    .game-card h2 {
+      margin: 0 0 8px;
+      font-size: 23px;
+      letter-spacing: -0.03em;
+    }
+
+    .game-card p {
+      margin: 0;
+      color: #aab2c2;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .play-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 24px;
+      color: #e5e7eb;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .play-link span {
+      color: var(--accent);
+      font-size: 18px;
+      transition: transform 180ms ease;
+    }
+
+    .game-card:hover .play-link span {
+      transform: translateX(4px);
+    }
+
     footer {
       padding: 22px 20px 28px;
       color: #6b7280;
@@ -149,6 +249,11 @@
         font-size: 15px;
       }
 
+      .game-card {
+        min-height: 240px;
+        padding: 23px;
+      }
+
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -171,8 +276,17 @@
       <section class="intro" aria-labelledby="page-title">
         <div class="eyebrow">小游戏乐园</div>
         <h1 id="page-title">欢迎<span>来到这里</span></h1>
-        <p>当前没有公开展示的小游戏。</p>
+        <p>和小动物一起，帮它们找到温暖的家。</p>
       </section>
+
+      <nav class="games" aria-label="选择游戏">
+        <a class="game-card" href="./children/index.html">
+          <div class="game-icon" aria-hidden="true">🐾</div>
+          <h2>帮动物找家</h2>
+          <p>翻开动物卡片，把小动物拖到对应的家。</p>
+          <div class="play-link">开始游戏 <span aria-hidden="true">→</span></div>
+        </a>
+      </nav>
     </main>
   </div>
 
