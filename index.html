@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#111827" />
-  <meta name="description" content="来玩几款轻松有趣的网页小游戏：三消、打砖块和骰子漫游。" />
-  <title>小游戏乐园 · 选个游戏玩玩</title>
+  <meta name="description" content="小游戏乐园主页。" />
+  <title>小游戏乐园</title>
   <style>
     :root {
       color-scheme: dark;
@@ -121,124 +121,6 @@
       line-height: 1.8;
     }
 
-    .games {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-
-    .game-card {
-      position: relative;
-      display: flex;
-      min-height: 270px;
-      flex-direction: column;
-      align-items: flex-start;
-      overflow: hidden;
-      padding: 26px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 22px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
-      text-decoration: none;
-      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
-    }
-
-    .game-card::after {
-      position: absolute;
-      right: -44px;
-      bottom: -72px;
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      background: var(--glow);
-      content: "";
-      filter: blur(2px);
-      opacity: 0.12;
-      pointer-events: none;
-      transition: opacity 180ms ease, transform 180ms ease;
-    }
-
-    .game-card:hover {
-      transform: translateY(-5px);
-      border-color: var(--accent);
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035));
-    }
-
-    .game-card:hover::after {
-      transform: scale(1.15);
-      opacity: 0.2;
-    }
-
-    .game-card:focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 4px;
-    }
-
-    .match3 {
-      --accent: rgba(244, 114, 182, 0.65);
-      --glow: #ec4899;
-    }
-
-    .breakout {
-      --accent: rgba(96, 165, 250, 0.65);
-      --glow: #3b82f6;
-    }
-
-    .monopoly {
-      --accent: rgba(120, 224, 195, 0.65);
-      --glow: #34d399;
-    }
-
-    .monopoly-v2 {
-      --accent: rgba(167, 139, 250, 0.7);
-      --glow: #8b5cf6;
-    }
-
-    .game-icon {
-      display: grid;
-      width: 58px;
-      height: 58px;
-      place-items: center;
-      margin-bottom: 25px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 17px;
-      background: rgba(255, 255, 255, 0.08);
-      font-size: 30px;
-    }
-
-    .game-card h2 {
-      margin: 0 0 8px;
-      font-size: 23px;
-      letter-spacing: -0.03em;
-    }
-
-    .game-card p {
-      margin: 0;
-      color: #aab2c2;
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    .play-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: auto;
-      padding-top: 24px;
-      color: #e5e7eb;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .play-link span {
-      color: var(--accent);
-      font-size: 18px;
-      transition: transform 180ms ease;
-    }
-
-    .game-card:hover .play-link span {
-      transform: translateX(4px);
-    }
-
     footer {
       padding: 22px 20px 28px;
       color: #6b7280;
@@ -267,15 +149,6 @@
         font-size: 15px;
       }
 
-      .games {
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-
-      .game-card {
-        min-height: 240px;
-        padding: 23px;
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -296,43 +169,13 @@
 
     <main>
       <section class="intro" aria-labelledby="page-title">
-        <div class="eyebrow">随时开玩 · 无需下载</div>
-        <h1 id="page-title">选个游戏，<span>放松一下</span></h1>
-        <p>几款简单好玩的网页小游戏，点开就能玩。<br />准备好挑战自己的最高分了吗？</p>
+        <div class="eyebrow">小游戏乐园</div>
+        <h1 id="page-title">欢迎<span>来到这里</span></h1>
+        <p>当前没有公开展示的小游戏。</p>
       </section>
-
-      <nav class="games" aria-label="选择游戏">
-        <a class="game-card match3" href="./match3.html">
-          <div class="game-icon" aria-hidden="true">💎</div>
-          <h2>三消游戏</h2>
-          <p>交换相邻宝石，连成一线消除，试试能拿多少分！</p>
-          <div class="play-link">开始消除 <span aria-hidden="true">→</span></div>
-        </a>
-
-        <a class="game-card breakout" href="./breakout.html">
-          <div class="game-icon" aria-hidden="true">🧱</div>
-          <h2>打砖块</h2>
-          <p>控制挡板接住弹球，击碎砖块，挑战更高关卡。</p>
-          <div class="play-link">开始挑战 <span aria-hidden="true">→</span></div>
-        </a>
-
-        <a class="game-card monopoly" href="./monopoly.html">
-          <div class="game-icon" aria-hidden="true">🎲</div>
-          <h2>骰子漫游</h2>
-          <p>40 格蛇形棋盘：翻开神秘卡决定模式与时长，掷骰定强度，小心必停站惩罚。</p>
-          <div class="play-link">开始漫游 <span aria-hidden="true">→</span></div>
-        </a>
-
-        <a class="game-card monopoly-v2" href="./monopoly_v2.html">
-          <div class="game-icon" aria-hidden="true">🎲</div>
-          <h2>骰子漫游 2.0</h2>
-          <p>转动轮盘在无限路线中前进或后退，抵达卡牌格时揭开神秘效果。</p>
-          <div class="play-link">开始漫游 <span aria-hidden="true">→</span></div>
-        </a>
-      </nav>
     </main>
   </div>
 
-  <footer>挑一款喜欢的游戏，享受片刻轻松 ✨</footer>
+  <footer>小游戏乐园</footer>
 </body>
 </html>
