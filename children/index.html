@@ -3,14 +3,1097 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#111827" />
-  <meta name="description" content="适合小朋友游玩的网页小游戏。" />
-  <title>儿童游戏</title>
+  <meta name="theme-color" content="#fff8e8" />
+  <meta name="description" content="和小动物一起找找它们喜欢的家。" />
+  <title>帮动物找家 · 儿童游戏</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #334155;
+      background: #fff8e8;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 0;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse at 10% 12%, rgba(251, 191, 36, 0.18), transparent 34%),
+        radial-gradient(ellipse at 92% 84%, rgba(74, 222, 128, 0.16), transparent 32%),
+        #fff8e8;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .page {
+      width: min(100%, 760px);
+      margin: 0 auto;
+    }
+
+    .back-link {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      color: #64748b;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      color: #334155;
+    }
+
+    .game {
+      margin: 18px auto 0;
+      padding: clamp(22px, 5vw, 42px);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: 0 18px 50px rgba(120, 93, 42, 0.12);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #ca8a04;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      margin: 0;
+      color: #334155;
+      font-size: clamp(32px, 7vw, 46px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    .intro {
+      margin: 10px 0 22px;
+      color: #64748b;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    .progress {
+      display: flex;
+      max-width: 480px;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 22px;
+    }
+
+    .progress-dot {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 2px solid #e2e8f0;
+      border-radius: 50%;
+      background: #f8fafc;
+      color: #94a3b8;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .progress-dot.done {
+      border-color: #86efac;
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .progress-dot.current {
+      border-color: #fbbf24;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.14);
+    }
+
+    .card-stack {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      left: 50%;
+      width: 36%;
+      min-height: 190px;
+      transform: translate(-50%, -50%);
+    }
+
+    .card-stack::before,
+    .card-stack::after {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      border: 3px solid #fbbf24;
+      border-radius: 26px;
+      content: "";
+      pointer-events: none;
+    }
+
+    .card-stack::before {
+      background: #fff;
+      transform: translate(8px, 2px);
+    }
+
+    .card-stack::after {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      transform: translate(16px, 4px);
+    }
+
+    .animal-card {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      width: 100%;
+      min-height: inherit;
+      place-content: center;
+      align-items: center;
+      justify-items: center;
+      gap: 8px;
+      padding: 14px;
+      border: 3px solid #fbbf24;
+      border-radius: 26px;
+      background:
+        repeating-linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0 12px, transparent 12px 24px),
+        #fffbeb;
+      color: #475569;
+      cursor: grab;
+      touch-action: none;
+      transition: border-color 140ms ease, background 140ms ease;
+      text-align: center;
+    }
+
+    .animal-card:hover:not(.revealed) {
+      border-color: #f59e0b;
+    }
+
+    .animal-card:focus-visible {
+      outline: 4px solid #60a5fa;
+      outline-offset: 4px;
+    }
+
+    .animal-card.revealed {
+      border-style: dashed;
+      background: #fffbeb;
+    }
+
+    .animal-card.dragging {
+      opacity: 0.45;
+    }
+
+    .animal-card.selected {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.15);
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 10;
+      display: grid;
+      width: 92px;
+      height: 92px;
+      place-items: center;
+      border: 3px solid #fbbf24;
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(51, 65, 85, 0.22);
+      font-size: 58px;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    .card-cover {
+      display: grid;
+      width: 100%;
+      align-content: center;
+      justify-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .card-icon {
+      font-size: 76px;
+      line-height: 1.15;
+    }
+
+    .card-hint {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .animal-emoji {
+      width: 100%;
+      font-size: clamp(64px, 12vw, 104px);
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    .question {
+      width: 100%;
+      margin: 0;
+      color: #475569;
+      font-size: clamp(21px, 5vw, 27px);
+      font-weight: 800;
+      text-align: center;
+      white-space: pre-line;
+    }
+
+    .game-board {
+      position: relative;
+      width: min(100%, 680px);
+      height: 560px;
+      margin: 0 auto;
+    }
+
+    .choices {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      align-items: center;
+      justify-items: center;
+    }
+
+    .home-slot-0,
+    .home-slot-1,
+    .home-slot-2 {
+      grid-column: 1;
+    }
+
+    .home-slot-3,
+    .home-slot-4,
+    .home-slot-5 {
+      grid-column: 3;
+    }
+
+    .home-slot-0,
+    .home-slot-3 {
+      grid-row: 1;
+    }
+
+    .home-slot-1,
+    .home-slot-4 {
+      grid-row: 2;
+    }
+
+    .home-slot-2,
+    .home-slot-5 {
+      grid-row: 3;
+    }
+
+    .home-slot-0,
+    .home-slot-2 {
+      transform: translateX(clamp(10px, 2.4vw, 28px));
+    }
+
+    .home-slot-1 {
+      transform: translateX(clamp(-28px, -2.4vw, -10px));
+    }
+
+    .home-slot-3,
+    .home-slot-5 {
+      transform: translateX(clamp(-28px, -2.4vw, -10px));
+    }
+
+    .home-slot-4 {
+      transform: translateX(clamp(10px, 2.4vw, 28px));
+    }
+
+    .home-location {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .drop-target {
+      display: grid;
+      width: clamp(66px, 15vw, 160px);
+      min-height: 104px;
+      align-content: center;
+      justify-items: center;
+      gap: 6px;
+      padding: 12px 8px;
+      border: 3px solid #e2e8f0;
+      border-radius: 22px;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .drop-target:hover:not(:disabled):not(.correct):not(.wrong),
+    .drop-target.drag-over:not(.correct):not(.wrong) {
+      border-color: #60a5fa;
+      background: #fffbeb;
+    }
+
+    .drop-target:focus-visible,
+    .restart-button:focus-visible,
+    .back-link:focus-visible {
+      outline: 4px solid #60a5fa;
+      outline-offset: 3px;
+    }
+
+    .drop-target:disabled {
+      cursor: default;
+    }
+
+    .drop-target.correct {
+      border-color: #4ade80;
+      background: #f0fdf4;
+    }
+
+    .drop-target.wrong {
+      border-color: #fbbf24;
+      background: #fffbeb;
+      animation: nudge 240ms ease-in-out;
+    }
+
+    .home-emoji {
+      font-size: 48px;
+      line-height: 1;
+    }
+
+    .home-name {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .home-animals {
+      display: flex;
+      min-height: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .settled-animal {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .message {
+      min-height: 34px;
+      margin: 18px 0 0;
+      color: #475569;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .message.success {
+      color: #15803d;
+    }
+
+    .message.success.tada {
+      overflow: clip;
+      padding-top: 2px;
+    }
+
+    .message.success.tada #message-text {
+      display: inline-block;
+      animation: tada 650ms ease both;
+      transform-origin: center;
+    }
+
+    .message.try-again {
+      color: #b45309;
+    }
+
+    .restart-button {
+      min-height: 56px;
+      margin-top: 10px;
+      padding: 12px 28px;
+      border: 0;
+      border-radius: 18px;
+      background: #22c55e;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 5px 0 #15803d;
+    }
+
+    .restart-button:hover {
+      background: #16a34a;
+    }
+
+    .restart-button:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #15803d;
+    }
+
+    .finish-emoji {
+      margin: 24px 0 8px;
+      font-size: 88px;
+      line-height: 1.2;
+    }
+
+    .finish-title {
+      margin: 0;
+      color: #15803d;
+      font-size: clamp(28px, 6vw, 38px);
+      font-weight: 900;
+    }
+
+    .finish-copy {
+      margin: 10px 0 16px;
+      color: #64748b;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @keyframes nudge {
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    @keyframes tada {
+      0% { transform: scale(1) rotate(0); }
+      10%, 20% { transform: scale(0.9) rotate(-3deg); }
+      30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); }
+      40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 12px;
+      }
+
+      .game {
+        margin-top: 8px;
+        border-radius: 26px;
+      }
+
+      .progress {
+        max-width: 185px;
+        gap: 7px;
+      }
+
+      .progress-dot {
+        width: 30px;
+        height: 30px;
+        font-size: 13px;
+      }
+
+      .game-board {
+        height: clamp(410px, 125vw, 540px);
+      }
+
+      .card-stack {
+        width: 40%;
+        min-height: 150px;
+      }
+
+      .card-stack::before,
+      .card-stack::after {
+        border-radius: 20px;
+      }
+
+      .animal-card {
+        width: 100%;
+        min-height: inherit;
+        gap: 5px;
+        padding: 8px;
+        border-radius: 20px;
+      }
+
+      .card-icon {
+        font-size: 56px;
+      }
+
+      .card-hint {
+        font-size: 16px;
+      }
+
+      .animal-emoji {
+        font-size: clamp(50px, 16vw, 82px);
+      }
+
+      .question {
+        font-size: clamp(14px, 4vw, 19px);
+      }
+
+      .drop-target {
+        width: clamp(66px, 20vw, 92px);
+        min-height: 94px;
+        gap: 4px;
+        padding: 8px 4px;
+        border-radius: 17px;
+      }
+
+      .home-emoji {
+        font-size: clamp(28px, 9vw, 40px);
+      }
+
+      .home-name {
+        font-size: clamp(12px, 3.8vw, 15px);
+      }
+
+      .home-animals {
+        min-height: 20px;
+      }
+
+      .settled-animal {
+        font-size: 18px;
+      }
+    }
+
+    @media (min-width: 700px) and (orientation: landscape) {
+      body {
+        padding: 10px 16px;
+      }
+
+      .page {
+        width: min(100%, 1180px);
+      }
+
+      .back-link {
+        min-height: 32px;
+      }
+
+      .game {
+        margin-top: 4px;
+        padding: 12px 28px;
+        border-radius: 26px;
+      }
+
+      .eyebrow {
+        margin-bottom: 4px;
+        font-size: 12px;
+      }
+
+      h1 {
+        font-size: clamp(32px, 4vw, 42px);
+        line-height: 1.1;
+      }
+
+      .intro {
+        margin: 4px 0 8px;
+        font-size: 15px;
+      }
+
+      .progress {
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .progress-dot {
+        width: 26px;
+        height: 26px;
+        font-size: 12px;
+      }
+
+      .game-board {
+        width: min(100%, 980px);
+        height: min(61vh, 460px);
+        min-height: 400px;
+      }
+
+      .card-stack {
+        width: clamp(190px, 22%, 250px);
+        min-height: 280px;
+      }
+
+      .card-stack::before,
+      .card-stack::after {
+        border-radius: 22px;
+      }
+
+      .animal-card {
+        width: 100%;
+        min-height: inherit;
+        gap: 6px;
+        padding: 12px;
+        border-radius: 22px;
+      }
+
+      .animal-emoji {
+        font-size: clamp(64px, 9vw, 92px);
+      }
+
+      .question {
+        font-size: clamp(18px, 2vw, 24px);
+      }
+
+      .card-icon {
+        font-size: 64px;
+      }
+
+      .card-hint {
+        font-size: 18px;
+      }
+
+      .drop-target {
+        width: clamp(120px, 14vw, 160px);
+        min-height: clamp(96px, 14vh, 112px);
+        border-radius: 20px;
+      }
+
+      .home-emoji {
+        font-size: 42px;
+      }
+
+      .home-name {
+        font-size: 16px;
+      }
+
+      .message {
+        min-height: 28px;
+        margin-top: 8px;
+        font-size: 17px;
+      }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
-  <main>
-    <h1>儿童游戏</h1>
-    <p>这里将用于放置适合小朋友玩的游戏，目前还没有游戏。</p>
-  </main>
+  <div class="page">
+    <a class="back-link" href="../index.html">← 返回小游戏乐园</a>
+
+    <main class="game">
+      <p class="eyebrow">暖暖动物园</p>
+      <h1>帮动物找家</h1>
+      <p class="intro">翻开中间的卡片，帮小动物找到对应的家。</p>
+
+      <section id="play-screen" aria-label="动物找家游戏">
+        <div id="progress" class="progress" aria-label="游戏进度"></div>
+        <div class="game-board" aria-label="左侧和右侧各三个家，中间是动物卡片">
+          <div id="choices" class="choices" aria-label="把小动物拖到左右两侧对应的家"></div>
+          <div class="card-stack">
+            <button id="animal-card" class="animal-card" type="button" aria-label="猜猜我是谁，点击翻开">
+              <span id="card-cover" class="card-cover">
+                <span class="card-icon" aria-hidden="true">🃏</span>
+                <span class="card-hint">猜猜我是谁</span>
+              </span>
+              <span id="animal-emoji" class="animal-emoji" aria-hidden="true" hidden></span>
+              <span id="question" class="question" hidden></span>
+            </button>
+          </div>
+        </div>
+        <p id="message" class="message" role="status" aria-live="polite"><span id="message-text"></span></p>
+      </section>
+
+      <section id="finish-screen" aria-live="polite" hidden>
+        <div class="finish-emoji" aria-hidden="true">🎉</div>
+        <h2 class="finish-title">大家都找到家啦！</h2>
+        <p class="finish-copy">你帮助了所有小动物，真棒！</p>
+        <button id="restart-button" class="restart-button" type="button">再玩一次</button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const homes = {
+      burrow: { name: "洞穴", emoji: "🕳️" },
+      garden: { name: "花园", emoji: "🌷" },
+      pond: { name: "池塘", emoji: "🪷" },
+      water: { name: "水里", emoji: "💧" },
+      aquarium: { name: "鱼缸", emoji: "🫙" },
+      nest: { name: "鸟巢", emoji: "🪺" },
+      hive: { name: "蜂巢", emoji: "🍯" },
+      cave: { name: "山洞", emoji: "⛰️" },
+      desert: { name: "沙漠", emoji: "🏜️" },
+      coop: { name: "鸡窝", emoji: "🥚" },
+      stable: { name: "马厩", emoji: "🚪" },
+      barn: { name: "牛棚", emoji: "🏚️" },
+      pasture: { name: "牧场", emoji: "🌾" },
+      pigsty: { name: "猪圈", emoji: "🧱" },
+      tree: { name: "树上", emoji: "🌳" },
+      house: { name: "家里", emoji: "🏠" },
+      doghouse: { name: "狗窝", emoji: "🛖" },
+      ocean: { name: "大海", emoji: "🌊" },
+      reef: { name: "珊瑚礁", emoji: "🪸" },
+      beach: { name: "沙滩", emoji: "🏖️" },
+      ice: { name: "冰雪里", emoji: "🧊" },
+      grassland: { name: "草地", emoji: "🌿" },
+      savanna: { name: "大草原", emoji: "🌅" },
+      jungle: { name: "丛林", emoji: "🌴" },
+      treeHollow: { name: "树洞", emoji: "🪵" },
+      river: { name: "河边", emoji: "🏞️" }
+    };
+
+    const animals = [
+      { name: "小兔子", emoji: "🐰", home: "burrow" },
+      { name: "小鱼", emoji: "🐟", home: "aquarium" },
+      { name: "小鸟", emoji: "🐦", home: "nest" },
+      { name: "小蜜蜂", emoji: "🐝", home: "hive" },
+      { name: "小青蛙", emoji: "🐸", home: "pond" },
+      { name: "小熊", emoji: "🐻", home: "cave" },
+      { name: "小鸡", emoji: "🐥", home: "coop" },
+      { name: "小松鼠", emoji: "🐿️", home: "tree" },
+      { name: "小猫", emoji: "🐱", home: "house" },
+      { name: "小狗", emoji: "🐶", home: "doghouse" },
+      { name: "小马", emoji: "🐴", home: "stable" },
+      { name: "小牛", emoji: "🐮", home: "barn" },
+      { name: "小羊", emoji: "🐑", home: "pasture" },
+      { name: "小猪", emoji: "🐷", home: "pigsty" },
+      { name: "小鸭子", emoji: "🦆", home: "pond" },
+      { name: "小乌龟", emoji: "🐢", home: "water" },
+      { name: "小海豚", emoji: "🐬", home: "ocean" },
+      { name: "小螃蟹", emoji: "🦀", home: "beach" },
+      { name: "小企鹅", emoji: "🐧", home: "ice" },
+      { name: "小猴子", emoji: "🐒", home: "jungle" },
+      { name: "小狮子", emoji: "🦁", home: "savanna" },
+      { name: "小大象", emoji: "🐘", home: "grassland" },
+      { name: "小长颈鹿", emoji: "🦒", home: "savanna" },
+      { name: "小蝴蝶", emoji: "🦋", home: "garden" },
+      { name: "小猫头鹰", emoji: "🦉", home: "treeHollow" },
+      { name: "小蝙蝠", emoji: "🦇", home: "cave" },
+      { name: "小狐狸", emoji: "🦊", home: "desert" },
+      { name: "小海星", emoji: "⭐", home: "reef" },
+      { name: "小鲸鱼", emoji: "🐳", home: "ocean" },
+      { name: "小河马", emoji: "🦛", home: "river" }
+    ];
+
+    const roundCount = 10;
+    const homeCount = 6;
+    const playScreen = document.querySelector("#play-screen");
+    const finishScreen = document.querySelector("#finish-screen");
+    const progress = document.querySelector("#progress");
+    const revealCard = document.querySelector("#animal-card");
+    const cardCover = document.querySelector("#card-cover");
+    const animalEmoji = document.querySelector("#animal-emoji");
+    const question = document.querySelector("#question");
+    const choices = document.querySelector("#choices");
+    const message = document.querySelector("#message");
+    const messageText = document.querySelector("#message-text");
+    const restartButton = document.querySelector("#restart-button");
+
+    message.addEventListener("animationend", (event) => {
+      if (event.animationName !== "tada" || !message.classList.contains("success")) return;
+      messageText.textContent = "";
+      message.className = "message";
+    });
+
+    let roundAnimals = [];
+    let roundHomeIds = [];
+    let homeLocations = new Map();
+    let currentRound = 0;
+    let answered = false;
+    let revealed = false;
+    let animalSelected = false;
+    let activePointerId = null;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let pointerMoved = false;
+    let dragGhost = null;
+    let suppressNextClick = false;
+
+    function shuffle(items) {
+      const shuffled = [...items];
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function createGameSet() {
+      const animalsByHome = new Map();
+      animals.forEach((animal) => {
+        if (!animalsByHome.has(animal.home)) animalsByHome.set(animal.home, []);
+        animalsByHome.get(animal.home).push(animal);
+      });
+
+      const rankedHomeIds = shuffle([...animalsByHome.keys()])
+        .sort((first, second) => animalsByHome.get(second).length - animalsByHome.get(first).length);
+      const homeIds = rankedHomeIds.slice(0, homeCount);
+      const availableAnimals = animals.filter((animal) => homeIds.includes(animal.home));
+      if (availableAnimals.length < roundCount) {
+        throw new Error(`Not enough animals for ${homeCount} homes and ${roundCount} rounds.`);
+      }
+
+      const oneFromEachHome = homeIds.map((homeId) => shuffle(animalsByHome.get(homeId))[0]);
+      const remainingAnimals = shuffle(
+        availableAnimals.filter((animal) => !oneFromEachHome.includes(animal))
+      ).slice(0, roundCount - homeCount);
+
+      return {
+        homeIds: shuffle(homeIds),
+        animals: shuffle([...oneFromEachHome, ...remainingAnimals])
+      };
+    }
+
+    function renderHomes() {
+      choices.replaceChildren();
+      homeLocations = new Map();
+
+      roundHomeIds.forEach((homeId, index) => {
+        const home = homes[homeId];
+        const location = document.createElement("div");
+        location.className = `home-location home-slot-${index}`;
+
+        const target = document.createElement("button");
+        target.className = "drop-target";
+        target.type = "button";
+        target.dataset.homeId = homeId;
+        target.setAttribute("aria-label", `${home.name}，小动物的家`);
+        target.innerHTML = `<span class="home-emoji" aria-hidden="true">${home.emoji}</span><span class="home-name">${home.name}</span>`;
+
+        const settledAnimals = document.createElement("div");
+        settledAnimals.className = "home-animals";
+        settledAnimals.setAttribute("aria-label", `${home.name}下面的动物`);
+        location.append(target, settledAnimals);
+        choices.append(location);
+        homeLocations.set(homeId, { target, settledAnimals });
+
+        target.addEventListener("click", () => {
+          if (suppressNextClick) {
+            suppressNextClick = false;
+            return;
+          }
+          if (answered) return;
+          if (!revealed) {
+            messageText.textContent = "先翻开中间的动物卡片吧！";
+            message.className = "message";
+            return;
+          }
+          if (!animalSelected) {
+            messageText.textContent = "先点一下小动物，再点它的家；也可以直接拖过去。";
+            message.className = "message";
+            return;
+          }
+          chooseHome(target, homeId);
+        });
+      });
+    }
+
+    function renderProgress() {
+      progress.replaceChildren();
+      for (let index = 0; index < roundCount; index += 1) {
+        const dot = document.createElement("span");
+        const state = index < currentRound ? " done" : index === currentRound ? " current" : "";
+        dot.className = `progress-dot${state}`;
+        dot.textContent = index < currentRound ? "✓" : "";
+        dot.setAttribute("aria-label", `第 ${index + 1} 只${index < currentRound ? "，已完成" : ""}`);
+        progress.append(dot);
+      }
+      progress.setAttribute("aria-label", `已帮助 ${currentRound} 只动物，共 ${roundCount} 只`);
+    }
+
+    function showRound(preserveMessage = false) {
+      const animal = roundAnimals[currentRound];
+      answered = false;
+      revealed = false;
+      animalSelected = false;
+      renderProgress();
+      cardCover.hidden = false;
+      revealCard.classList.remove("revealed");
+      revealCard.classList.remove("selected");
+      revealCard.setAttribute("aria-label", "猜猜我是谁，点击翻开");
+      revealCard.setAttribute("aria-pressed", "false");
+      animalEmoji.textContent = animal.emoji;
+      animalEmoji.hidden = true;
+      question.textContent = `${animal.name} 的家\n在哪里？`;
+      question.hidden = true;
+      if (!preserveMessage) {
+        messageText.textContent = "";
+        message.className = "message";
+      }
+      homeLocations.forEach(({ target }) => {
+        target.disabled = false;
+        target.classList.remove("correct", "wrong", "drag-over");
+      });
+    }
+
+    function revealAnimal() {
+      if (revealed) return;
+
+      const animal = roundAnimals[currentRound];
+      revealed = true;
+      cardCover.hidden = true;
+      animalEmoji.hidden = false;
+      question.hidden = false;
+      revealCard.classList.add("revealed");
+      revealCard.setAttribute("aria-label", `${animal.name} 的家在哪里，已经翻开`);
+      revealCard.setAttribute("aria-pressed", "false");
+      messageText.textContent = "把小动物拖到左边或右边对应的家。";
+      message.className = "message";
+    }
+
+    function chooseHome(target, homeId) {
+      if (!revealed || answered) return;
+      const animal = roundAnimals[currentRound];
+
+      if (homeId !== animal.home) {
+        target.classList.remove("wrong");
+        void target.offsetWidth;
+        target.classList.add("wrong");
+        messageText.textContent = "这个家不太合适，再试试别的家吧！";
+        message.className = "message try-again";
+        return;
+      }
+
+      answered = true;
+      animalSelected = false;
+      revealCard.classList.remove("selected");
+      revealCard.setAttribute("aria-pressed", "false");
+      target.classList.add("correct");
+      const settledAnimals = homeLocations.get(homeId).settledAnimals;
+      const animalMarker = document.createElement("span");
+      animalMarker.className = "settled-animal";
+      animalMarker.textContent = animal.emoji;
+      animalMarker.setAttribute("role", "img");
+      animalMarker.setAttribute("aria-label", animal.name);
+      settledAnimals.append(animalMarker);
+      settledAnimals.setAttribute("aria-label", `${homes[homeId].name}下面已有 ${settledAnimals.children.length} 只动物`);
+      currentRound += 1;
+      if (currentRound === roundCount) {
+        playScreen.hidden = true;
+        finishScreen.hidden = false;
+        restartButton.focus();
+        return;
+      }
+
+      messageText.textContent = `找到了！${animal.name}回家啦！`;
+      message.className = "message success tada";
+      showRound(true);
+      revealCard.focus();
+    }
+
+    function toggleAnimalSelection() {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        return;
+      }
+      if (!revealed) {
+        revealAnimal();
+        return;
+      }
+      if (answered) return;
+
+      animalSelected = !animalSelected;
+      revealCard.classList.toggle("selected", animalSelected);
+      revealCard.setAttribute("aria-pressed", String(animalSelected));
+      messageText.textContent = animalSelected
+        ? "小动物选好啦！点它的家，或者直接拖过去。"
+        : "把小动物拖到它的家；也可以点小动物，再点一个家。";
+      message.className = "message";
+    }
+
+    function targetAtPoint(x, y) {
+      const element = document.elementFromPoint(x, y);
+      return element && element.closest(".drop-target");
+    }
+
+    function clearDragState() {
+      activePointerId = null;
+      pointerMoved = false;
+      revealCard.classList.remove("dragging");
+      choices.querySelectorAll(".drag-over").forEach((target) => {
+        target.classList.remove("drag-over");
+      });
+      if (dragGhost) {
+        dragGhost.remove();
+        dragGhost = null;
+      }
+    }
+
+    revealCard.addEventListener("pointerdown", (event) => {
+      if (!revealed || answered || !event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+      activePointerId = event.pointerId;
+      pointerStartX = event.clientX;
+      pointerStartY = event.clientY;
+      pointerMoved = false;
+    });
+
+    document.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== activePointerId) return;
+      if (!pointerMoved && Math.hypot(event.clientX - pointerStartX, event.clientY - pointerStartY) < 8) return;
+
+      pointerMoved = true;
+      revealCard.classList.add("dragging");
+      if (!dragGhost) {
+        dragGhost = document.createElement("div");
+        dragGhost.className = "drag-ghost";
+        dragGhost.setAttribute("aria-hidden", "true");
+        dragGhost.textContent = roundAnimals[currentRound].emoji;
+        document.body.append(dragGhost);
+      }
+      dragGhost.style.left = `${event.clientX}px`;
+      dragGhost.style.top = `${event.clientY}px`;
+
+      choices.querySelectorAll(".drag-over").forEach((target) => {
+        target.classList.remove("drag-over");
+      });
+      const target = targetAtPoint(event.clientX, event.clientY);
+      if (target) target.classList.add("drag-over");
+      event.preventDefault();
+    });
+
+    document.addEventListener("pointerup", (event) => {
+      if (event.pointerId !== activePointerId) return;
+      const didDrag = pointerMoved;
+      const target = didDrag ? targetAtPoint(event.clientX, event.clientY) : null;
+      clearDragState();
+      if (!didDrag) return;
+
+      suppressNextClick = true;
+      setTimeout(() => {
+        suppressNextClick = false;
+      }, 0);
+
+      if (target) {
+        chooseHome(target, target.dataset.homeId);
+      } else {
+        messageText.textContent = "把小动物拖到一个家上试试！";
+        message.className = "message";
+      }
+    });
+
+    document.addEventListener("pointercancel", (event) => {
+      if (event.pointerId === activePointerId) clearDragState();
+    });
+
+    function startGame() {
+      const gameSet = createGameSet();
+      roundAnimals = gameSet.animals;
+      roundHomeIds = gameSet.homeIds;
+      currentRound = 0;
+      playScreen.hidden = false;
+      finishScreen.hidden = true;
+      renderHomes();
+      showRound();
+    }
+
+    revealCard.addEventListener("click", toggleAnimalSelection);
+    restartButton.addEventListener("click", startGame);
+    startGame();
+  </script>
 </body>
 </html>
